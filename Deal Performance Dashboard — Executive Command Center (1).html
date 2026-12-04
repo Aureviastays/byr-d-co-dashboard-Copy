@@ -1,0 +1,2978 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Deal Performance Dashboard — Executive Command Center</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #0f172a;
+  --ink2: #475569;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --grid: #f1f5f9;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.09);
+  --closed: #2563eb;
+  --active: #f97316;
+  --dead: #94a3b8;
+  --good: #10b981;
+  --good-bg: #ecfdf5;
+  --warn: #f59e0b;
+  --warn-bg: #fffbeb;
+  --crit: #ef4444;
+  --crit-bg: #fef2f2;
+  --chip: #f1f5f9;
+  --chip-on: #0f172a;
+  --chip-on-ink: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius: 12px;
+  --mesh-1: rgba(37, 99, 235, 0.12);
+  --mesh-2: rgba(16, 185, 129, 0.10);
+  --mesh-3: rgba(99, 102, 241, 0.09);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0f19;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --ink: #f8fafc;
+  --ink2: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --grid: #1e293b;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --closed: #3b82f6;
+  --active: #fb923c;
+  --dead: #475569;
+  --good: #34d399;
+  --good-bg: rgba(16, 185, 129, 0.15);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.15);
+  --crit: #f87171;
+  --crit-bg: rgba(239, 68, 68, 0.15);
+  --chip: #1e293b;
+  --chip-on: #f8fafc;
+  --chip-on-ink: #0f172a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  --mesh-1: rgba(59, 130, 246, 0.18);
+  --mesh-2: rgba(16, 185, 129, 0.12);
+  --mesh-3: rgba(129, 140, 248, 0.14);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+/* Custom Thin Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 32%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 20px max(20px, env(safe-area-inset-left, 0px)) 48px;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient Gradient Mesh Behind Header */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 310px;
+  background:
+    radial-gradient(ellipse 46% 75% at 14% -10%, var(--mesh-1), transparent 70%),
+    radial-gradient(ellipse 42% 68% at 52% -15%, var(--mesh-3), transparent 70%),
+    radial-gradient(ellipse 44% 72% at 88% -5%, var(--mesh-2), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  min-height: 34px;
+}
+.brand img { max-height: 44px; max-width: 220px; display: block; border-radius: 6px; }
+.brand .bn {
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 90%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.brand label, .brand button {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  text-decoration: underline;
+}
+.brand button[hidden] { display: none; }
+h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+  line-height: 1.2;
+}
+.sub { color: var(--ink2); font-size: 13.5px; margin: 4px 0 0; }
+.hdr { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.asof {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--good);
+  box-shadow: 0 0 0 3px var(--good-bg);
+}
+.src {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Buttons & Inputs */
+.btn {
+  font: 500 12.5px var(--font);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
+}
+.btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--muted); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.pri:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { color: var(--crit); border-color: color-mix(in srgb, var(--crit) 30%, var(--line)); background: var(--crit-bg); }
+.btn.danger:hover:not(:disabled) { border-color: var(--crit); }
+.btn[hidden] { display: none; }
+
+.badge-count {
+  font: 600 10.5px var(--mono);
+  background: var(--accent);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+.badge-count.zero { background: var(--chip); color: var(--muted); }
+
+/* Executive Alert Banner */
+.exec-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--crit) 11%, var(--surface)), color-mix(in srgb, var(--warn) 9%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--crit) 35%, var(--line));
+  box-shadow: var(--shadow-sm);
+  animation: slideDown 0.25s ease;
+}
+.exec-alert[hidden] { display: none; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.exec-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+.alert-pulse {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--crit);
+  box-shadow: 0 0 0 4px var(--crit-bg);
+  flex-shrink: 0;
+}
+.exec-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alert-dismiss {
+  border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1;
+  cursor: pointer; padding: 2px 6px; border-radius: 6px;
+}
+.alert-dismiss:hover { background: var(--chip); color: var(--ink); }
+
+/* Top Navigation View Switcher (Multi-Tab Workspace) */
+.nav-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  font: 500 13px var(--font);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.nav-tab:hover { color: var(--ink); background: var(--chip); }
+.nav-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.nav-tab .tab-pill {
+  font: 600 10.5px var(--mono);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.nav-tab .tab-kbd {
+  font: 500 10px var(--mono);
+  opacity: 0.55;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* View Containers */
+.view-panel[hidden] { display: none !important; }
+.view-panel { display: flex; flex-direction: column; gap: 18px; animation: fadeIn 0.18s ease; }
+@keyframes fadeIn { from { opacity: 0.4; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Sticky Filter Bar & Presets */
+.filter-card {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.presets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--grid);
+}
+.presets-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.preset-chip {
+  font: 500 11.5px var(--font);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+.preset-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.kbd-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--ink2);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+.seg {
+  display: inline-flex;
+  background: var(--chip);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  font: 500 12.5px var(--font);
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--chip-on);
+  color: var(--chip-on-ink);
+  box-shadow: var(--shadow-sm);
+}
+select, input[type=search], input[type=date], input[type=url] {
+  font: 400 12.5px var(--font);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-height: 34px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+select:hover, input:hover { border-color: var(--muted); }
+select:focus, input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input[type=search] { width: 210px; }
+.date-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.active-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.active-pills[hidden] { display: none; }
+.f-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 500 11.5px var(--font);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.f-pill button {
+  border: 0; background: none; color: inherit; cursor: pointer; font-weight: 700; padding: 0 2px; font-size: 13px; line-height: 1;
+}
+.clear {
+  border: 0; background: none; color: var(--crit); font: 500 12.5px var(--font); cursor: pointer; padding: 4px 6px; margin-left: auto;
+}
+.clear:hover { text-decoration: underline; }
+.clear[hidden] { display: none; }
+
+/* Cards & Grids */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.card-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+h2 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.card-h .hint { color: var(--muted); font-size: 12px; }
+
+/* Interactive KPI Strip with Sparklines */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 15px 12px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.kpi:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.kpi:hover:not(:disabled)::before, .kpi[aria-pressed="true"]::before { opacity: 1; }
+.kpi[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+.kpi.warn::before { background: var(--crit); opacity: 1; }
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.kpi .l {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kpi .v {
+  font-family: var(--mono);
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kpi .s { font-size: 11px; color: var(--ink2); margin-top: 3px; }
+.kpi.warn .v { color: var(--crit); }
+.kpi-spark {
+  margin-top: 8px;
+  height: 26px;
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.row { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.row-eq { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.row2 { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); }
+.row3 { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Month Chart */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.cols {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 270px;
+  border-bottom: 1px solid var(--line);
+  padding-top: 24px;
+  background-image: linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 100% 54px;
+}
+.col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 4px 2px 0;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: background 0.15s ease;
+}
+.col:hover { background: var(--accent-soft); }
+.col[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
+.col .tot { font: 500 11px var(--mono); color: var(--ink2); white-space: nowrap; }
+.col .stack { width: 58%; max-width: 56px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.col .stack span { display: block; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.mlabels { display: flex; gap: 10px; margin-top: 8px; }
+.mlabels span { flex: 1; text-align: center; font-size: 12px; font-weight: 500; color: var(--ink2); }
+
+/* Pipeline Conversion Funnel */
+.funnel { display: flex; flex-direction: column; gap: 8px; }
+.f-step {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  transition: background 0.12s ease;
+}
+.f-step:hover { background: var(--chip); }
+.f-step[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.f-step .fn { font-size: 12.5px; font-weight: 600; }
+.f-step .fbar-wrap { display: flex; justify-content: center; align-items: center; height: 24px; background: var(--grid); border-radius: 6px; overflow: hidden; }
+.f-step .fbar { height: 100%; border-radius: 6px; transition: width 0.35s ease; display: flex; align-items: center; justify-content: center; color: #fff; font: 600 11px var(--mono); }
+.f-step .fstat { text-align: right; font: 500 12px var(--mono); color: var(--ink2); }
+
+/* Projected vs Actual Variance Chart */
+.var-list { display: flex; flex-direction: column; gap: 8px; max-height: 255px; overflow-y: auto; padding-right: 4px; }
+.var-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.3fr) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--grid);
+  cursor: pointer;
+}
+.var-row:hover { border-color: var(--accent); }
+.var-addr { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.var-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.var-badge { font: 600 11.5px var(--mono); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.var-badge.pos { background: var(--good-bg); color: var(--good); }
+.var-badge.neg { background: var(--crit-bg); color: var(--crit); }
+.var-badge.neu { background: var(--chip); color: var(--ink2); }
+
+/* Attention List & Data Checks */
+.alist { display: flex; flex-direction: column; max-height: 245px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+.arow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 9px 8px;
+  border-radius: 8px;
+  border-bottom: 1px solid var(--grid);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.arow:hover { background: var(--accent-soft); }
+.arow:last-child { border-bottom: 0; }
+.arow .ad { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arow .am { font-size: 12px; color: var(--ink2); }
+.flag { font: 600 11px var(--font); padding: 3px 9px; border-radius: 999px; white-space: nowrap; align-self: center; grid-row: 1/3; grid-column: 2; }
+.flag.late { background: var(--crit-bg); color: var(--crit); }
+.flag.soon { background: var(--warn-bg); color: var(--warn); }
+.dq { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dq h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+.dq .it { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); }
+.dq .n { font: 500 11.5px var(--mono); color: var(--good); }
+.dq .n.bad { color: var(--crit); font-weight: 600; }
+
+/* US State Tile Grid Choropleth Heat Intensity */
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  justify-content: flex-end;
+}
+.map-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+}
+.us-grid {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.st-tile {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 600 10px var(--mono);
+  color: var(--muted);
+  cursor: default;
+  padding: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.2s ease;
+}
+.st-tile.has { cursor: pointer; }
+.st-tile.has:hover { transform: scale(1.12); z-index: 2; border-color: var(--ink); }
+.st-tile.heat-1 { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.st-tile.heat-2 { background: #6ee7b7; border-color: #34d399; color: #064e3b; }
+.st-tile.heat-3 { background: #10b981; border-color: #059669; color: #ffffff; }
+.st-tile.heat-4 { background: #047857; border-color: #065f46; color: #ffffff; }
+.st-tile.heat-5 { background: #1d4ed8; border-color: #1e40af; color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35); }
+:root[data-theme="dark"] .st-tile.heat-1 { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+:root[data-theme="dark"] .st-tile.heat-2 { background: rgba(16, 185, 129, 0.32); border-color: rgba(16, 185, 129, 0.55); color: #a7f3d0; }
+:root[data-theme="dark"] .st-tile.heat-3 { background: #059669; border-color: #10b981; color: #ffffff; }
+:root[data-theme="dark"] .st-tile.heat-4 { background: #047857; border-color: #34d399; color: #ffffff; }
+:root[data-theme="dark"] .st-tile.heat-5 { background: #2563eb; border-color: #60a5fa; color: #ffffff; }
+.st-tile[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  transform: scale(1.08);
+  z-index: 3;
+}
+.st-blank { visibility: hidden; }
+
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.brow {
+  display: grid;
+  grid-template-columns: minmax(80px, 36%) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 5px 6px;
+  margin: 0 -6px;
+  border-radius: 7px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: calc(100% + 12px);
+  transition: background 0.12s ease;
+}
+.brow:hover { background: var(--chip); }
+.brow[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.brow .nm { font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .tr { display: flex; gap: 2px; height: 12px; min-width: 0; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.brow .tr span { display: block; height: 100%; transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.brow .vl { font: 500 12px var(--mono); color: var(--ink2); text-align: right; white-space: nowrap; }
+
+/* Timing & Partner Table */
+.pt { display: flex; flex-direction: column; gap: 12px; }
+.pt .it { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); padding-top: 11px; }
+.pt .it:first-child { border-top: 0; padding-top: 0; }
+.pt .it b { font: 600 19px var(--mono); font-variant-numeric: tabular-nums; }
+.pt .it span { font-size: 13px; font-weight: 500; color: var(--ink); }
+.pt .it small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; margin-top: 2px; }
+.ptw { overflow-x: auto; }
+.ptb { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12.5px; }
+.ptb th {
+  text-align: right; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--muted); font-weight: 600; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.ptb th:first-child, .ptb td:first-child { text-align: left; }
+.ptb td { padding: 8px; border-bottom: 1px solid var(--grid); text-align: right; font: 12.5px var(--mono); }
+.ptb td:first-child { font-family: var(--font); font-weight: 500; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptb tr { cursor: pointer; transition: background 0.12s ease; }
+.ptb tr:hover td { background: var(--chip); }
+.ptb tr[aria-pressed="true"] td { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* Interactive Kanban Pipeline Board */
+.kanban-wrap {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(245px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  align-items: start;
+}
+.kb-col {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  max-height: 74vh;
+  min-height: 440px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.kb-col.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.kb-head {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  background: inherit;
+  border-radius: var(--radius) var(--radius) 0 0;
+  z-index: 2;
+}
+.kb-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kb-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.kb-dot { width: 8px; height: 8px; border-radius: 50%; }
+.kb-cnt {
+  font: 600 11px var(--mono);
+  background: var(--chip);
+  color: var(--ink2);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.kb-sum {
+  font: 600 12px var(--mono);
+  color: var(--ink2);
+}
+.kb-cards {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow-y: auto;
+  flex: 1;
+}
+.kb-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.kb-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.kb-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+}
+.kb-card-addr {
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.kb-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kb-tag {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--chip);
+  color: var(--ink2);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-tag.od { background: var(--crit-bg); color: var(--crit); font-weight: 600; }
+.kb-tag.soon { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.kb-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--grid);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.kb-profit { font-weight: 600; color: var(--good); }
+.kb-profit.proj { color: var(--ink); }
+.kb-date { color: var(--muted); font-size: 11px; }
+
+/* Main Deals Table, Sticky Summary Footer & Inline Quick-Action Row Menus */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; max-height: 640px; overflow-y: auto; position: relative; }
+table#tbl { border-collapse: collapse; width: 100%; min-width: 1080px; font-size: 13px; }
+#tbl th {
+  position: sticky; top: 0; z-index: 5; background: var(--surface-2); text-align: left;
+  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+  font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none;
+}
+#tbl th:hover { color: var(--ink); }
+#tbl th[aria-sort] { color: var(--accent); }
+#tbl th[aria-sort]::after { content: attr(data-arrow); margin-left: 5px; font-size: 10px; }
+#tbl th.r, #tbl td.r { text-align: right; }
+#tbl td { padding: 9px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+#tbl td.addr { max-width: 270px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+#tbl tbody tr { cursor: pointer; transition: background 0.1s ease; }
+#tbl tbody tr:hover td { background: var(--accent-soft); }
+#tbl tfoot td {
+  position: sticky; bottom: 0; z-index: 5; background: var(--surface-2);
+  border-top: 2px solid var(--line); font-weight: 700; padding: 10px 12px; color: var(--ink);
+}
+.row-act-cell { width: 42px; text-align: right; padding-right: 10px !important; }
+.row-act-btn {
+  opacity: 0.35;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink2);
+  font: 700 13px var(--mono);
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+#tbl tbody tr:hover .row-act-btn, .row-act-btn:focus, .row-act-btn.open {
+  opacity: 1;
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.row-act-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Floating Row Quick-Action Popover */
+.row-menu {
+  position: fixed;
+  z-index: 85;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  min-width: 205px;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-menu.on { display: flex; }
+.row-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 12.5px var(--font);
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+}
+.row-menu button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+.row-menu button:disabled { opacity: 0.4; cursor: not-allowed; }
+.row-menu .rm-sub { font: 400 10.5px var(--mono); color: var(--muted); }
+.row-menu hr { border: 0; border-top: 1px solid var(--line); margin: 3px 0; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+.pill b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.pill.sq b { border-radius: 2px; }
+.tag-edit { font: 600 10px var(--font); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
+.low { font: 600 10.5px var(--font); background: var(--warn-bg); color: var(--warn); border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
+.late-t { color: var(--crit); font-weight: 600; }
+.rm { border: 0; background: none; color: var(--crit); font: 500 11.5px var(--font); cursor: pointer; text-decoration: underline; margin-left: 6px; padding: 0; }
+
+/* Modals */
+.ov {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
+  display: none; align-items: flex-start; justify-content: center; padding: 24px 16px; overflow: auto; z-index: 80;
+}
+.ov.on { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+  width: 100%; max-width: 620px; margin-top: 3vh; box-shadow: var(--shadow-lg);
+}
+.modal h2 { font-size: 17px; margin: 0 0 4px; }
+.fg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.fg label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 500; color: var(--ink2); }
+.fg label.w { grid-column: 1 / -1; }
+.fg input, .fg select {
+  font: 400 13.5px var(--font); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+.calc-hint {
+  font: 500 10.5px var(--font);
+  color: var(--good);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.calc-hint[hidden] { display: none; }
+.fa { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+.err { color: var(--crit); font-size: 12.5px; margin-right: auto; }
+
+/* Detail & Inline Edit Modal */
+#detailov .modal { max-width: 700px; }
+.detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.detail-head p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+.detail-nav { display: flex; align-items: center; gap: 6px; }
+.detail-stage { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.detail-cell { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.detail-cell small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.detail-cell strong { display: block; font: 600 14px var(--mono); color: var(--ink); }
+
+/* Local Overrides Sync & Backup Slide-Over Drawer */
+.drawer-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 90;
+  display: none;
+  justify-content: flex-end;
+}
+.drawer-ov.on { display: flex; }
+.drawer {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  animation: slideLeft 0.2s ease;
+}
+@keyframes slideLeft { from { transform: translateX(30px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+.drawer-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.drawer-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.drawer-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+.ov-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ov-item-addr { font-weight: 600; font-size: 13px; }
+.ov-diffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11.5px;
+  font-family: var(--mono);
+  color: var(--ink2);
+}
+.ov-diff-chip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+/* Misc */
+.feedbox { display: flex; flex-direction: column; gap: 10px; }
+.feedbox[hidden] { display: none; }
+.feedbox .frow { display: flex; gap: 8px; flex-wrap: wrap; }
+.feedbox input[type=url] { flex: 1 1 320px; }
+.defs { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; font-size: 13px; box-shadow: var(--shadow-sm); }
+.defs summary { cursor: pointer; font-weight: 600; }
+.defs dl { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 8px 16px; margin: 12px 0 0; }
+.defs dt { font-weight: 600; }
+.defs dd { margin: 0; color: var(--ink2); }
+.empty { color: var(--muted); font-size: 13px; padding: 16px 0; text-align: center; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; display: none; z-index: 100; box-shadow: var(--shadow-lg);
+}
+#tip {
+  position: fixed; z-index: 95; pointer-events: none; background: var(--ink); color: var(--bg);
+  font-size: 12px; padding: 7px 10px; border-radius: 8px; max-width: 260px; display: none;
+  line-height: 1.45; box-shadow: var(--shadow-lg);
+}
+footer { color: var(--muted); font-size: 12px; text-align: center; padding-top: 6px; }
+
+@media (max-width: 1120px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row, .row2, .row3, .row-eq { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fg, .detail-grid { grid-template-columns: 1fr; }
+  .hdr, .src { align-items: flex-start; justify-content: flex-start; }
+  input[type=search] { width: 100%; }
+  .kbd-hint { display: none; }
+}
+
+/* Executive 1-Page Print / PDF Summary Layout */
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  .filter-card, .nav-tabs-bar, .exec-alert, .src button, .src input, .ov, .drawer-ov, .toast, #tip, .feedbox, .brand label, .brand button, .defs, footer, .detail-nav, .row-act-cell { display: none !important; }
+  .view-panel { display: flex !important; }
+  body { background: #fff; color: #000; padding: 0; font-size: 11px; }
+  body::before { display: none; }
+  .wrap { gap: 10px; max-width: 100%; }
+  .card, .kpi { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px; break-inside: avoid; }
+  .cols { height: 160px; }
+  .tw, .alist, .var-list { max-height: none !important; overflow: visible !important; }
+  table#tbl { min-width: 0 !important; font-size: 10px; }
+  #tbl th, #tbl td { padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">
+        <img id="logo" alt="Company logo" hidden>
+        <span class="bn">Byrd &amp; Co</span>
+        <label>Add logo<input type="file" id="logofile" accept="image/*" hidden></label>
+        <button type="button" id="logoclear" hidden>Remove logo</button>
+      </div>
+      <h1>Deal Performance Command Center</h1>
+      <p class="sub">2026 deal pipeline, conversion analytics &amp; transaction operations — Nationwide TC</p>
+    </div>
+    <div class="hdr">
+      <div class="asof"><span class="live-dot"></span><span id="asof"></span></div>
+      <div class="src">
+        <span id="srclabel"></span>
+        <input type="file" id="file" accept=".xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv,.txt,.json" hidden>
+        <button class="btn" id="reconnect" hidden>Reconnect workbook</button>
+        <button class="btn" id="syncbtn" type="button">Sync &amp; Backup <span class="badge-count zero" id="sync-badge">0</span></button>
+        <button class="btn" id="themebtn" type="button">Dark mode</button>
+        <button class="btn" id="exportbtn" type="button">Export CSV</button>
+        <button class="btn" id="printbtn" hidden>Print / PDF</button>
+        <button class="btn" id="feedbtn" type="button">Live feed</button>
+        <button class="btn" id="addbtn" type="button">+ Add property</button>
+        <button class="btn pri" id="linkbtn" type="button">Link workbook</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Executive Bottleneck Alert Banner -->
+  <div class="exec-alert" id="exec-alert" hidden role="region" aria-label="Critical operational bottlenecks">
+    <div class="exec-alert-left">
+      <span class="alert-pulse"></span>
+      <span id="exec-alert-msg"></span>
+    </div>
+    <div class="exec-alert-actions">
+      <button type="button" class="btn danger" id="exec-alert-review">Review Overdue</button>
+      <button type="button" class="alert-dismiss" id="exec-alert-dismiss" aria-label="Dismiss alert">×</button>
+    </div>
+  </div>
+
+  <div class="card feedbox" id="feedbox" hidden>
+    <p style="margin:0;font-size:13px;color:var(--ink2)"><b>Live feed from Google Sheets.</b> Paste the Apps Script Web App URL ending in <code>?key=your-phrase</code> to auto-refresh every 60 seconds.</p>
+    <div class="frow">
+      <input type="url" id="feedurl" placeholder="https://script.google.com/macros/s/.../exec?key=..." aria-label="Live feed address">
+      <button class="btn pri" id="feedsave" type="button">Save &amp; Connect</button>
+      <button class="btn" id="feedoff" type="button" hidden>Disconnect</button>
+    </div>
+  </div>
+
+  <!-- Top Navigation View Switcher -->
+  <div class="nav-tabs-bar">
+    <nav class="nav-tabs" role="tablist" aria-label="Workspace views">
+      <button type="button" class="nav-tab" role="tab" data-view="overview" aria-selected="true">
+        Executive Overview <span class="tab-kbd">1</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-view="kanban" aria-selected="false">
+        Active Pipeline Board <span class="tab-pill" id="tab-active-cnt">0</span> <span class="tab-kbd">2</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-view="ledger" aria-selected="false">
+        Deals Ledger <span class="tab-pill" id="tab-ledger-cnt">0</span> <span class="tab-kbd">3</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-view="partners" aria-selected="false">
+        Partner Analytics <span class="tab-pill" id="tab-partner-cnt">0</span> <span class="tab-kbd">4</span>
+      </button>
+    </nav>
+    <span style="font-size:11.5px;color:var(--muted)" id="view-context-hint">Press <b>1–4</b> to switch views · Filters stay synchronized across all workspaces</span>
+  </div>
+
+  <!-- Shared Filter Bar -->
+  <div class="filter-card">
+    <div class="presets-bar">
+      <span class="presets-label">Quick Views:</span>
+      <button type="button" class="preset-chip" data-preset="all" aria-pressed="true">All Deals</button>
+      <button type="button" class="preset-chip" data-preset="this_month" aria-pressed="false">This Month's Closings</button>
+      <button type="button" class="preset-chip" data-preset="high_value" aria-pressed="false">High-Value ($15k+)</button>
+      <button type="button" class="preset-chip" data-preset="jv_only" aria-pressed="false">JV Deals Only</button>
+      <button type="button" class="preset-chip" data-preset="action_needed" aria-pressed="false">Action Required</button>
+      <span class="kbd-hint">Press <kbd>/</kbd> to search · <kbd>1</kbd>-<kbd>4</kbd> views · <kbd>←</kbd><kbd>→</kbd> in modal</span>
+    </div>
+    <div class="filters" role="group" aria-label="Filters">
+      <div class="seg" id="seg-group" role="group" aria-label="Pipeline group"></div>
+      <select id="f-state" aria-label="State"></select>
+      <select id="f-type" aria-label="Deal type"></select>
+      <select id="f-partner" aria-label="JV or referral partner"></select>
+      <input type="search" id="f-q" placeholder="Search address (press /)..." aria-label="Search address">
+      <label class="date-filter">Settlement <input type="date" id="f-from" aria-label="Settlement from"></label>
+      <label class="date-filter">to <input type="date" id="f-to" aria-label="Settlement to"></label>
+      <button class="clear" id="clear" type="button" hidden>Reset all filters</button>
+    </div>
+    <div class="active-pills" id="active-pills" hidden></div>
+  </div>
+
+  <!-- TAB 1: EXECUTIVE OVERVIEW -->
+  <div class="view-panel" id="view-overview" role="tabpanel">
+    <section class="kpis" id="kpis" aria-label="Key metrics (click any card to filter)"></section>
+
+    <!-- Row 1: Monthly Chart + Needs Attention -->
+    <div class="row">
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2 id="mtitle">Profit by settlement month</h2>
+            <span class="hint">Click any month bar to filter by that month</span>
+          </div>
+          <div class="seg" id="seg-metric" role="group" aria-label="Measure">
+            <button data-m="profit" aria-pressed="true" type="button">Profit ($)</button>
+            <button data-m="deals" aria-pressed="false" type="button">Deal Count</button>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="cols" id="cols"></div>
+        <div class="mlabels" id="mlabels"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>Needs attention</h2>
+          <span class="hint" id="ahint"></span>
+        </div>
+        <div class="alist" id="alist"></div>
+        <div class="dq" id="dq"></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Pipeline Conversion Funnel + Projected vs Actual Variance -->
+    <div class="row-eq">
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Pipeline conversion funnel</h2>
+            <span class="hint">Stage progression &amp; drop-off · click stage to filter</span>
+          </div>
+          <span class="hint num" id="funnel-rate"></span>
+        </div>
+        <div class="funnel" id="funnel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Closed deals: projected vs. actual variance</h2>
+            <span class="hint">Underwriting accuracy on closed deals · click to inspect</span>
+          </div>
+          <span class="hint num" id="var-net"></span>
+        </div>
+        <div class="var-list" id="var-list"></div>
+      </div>
+    </div>
+
+    <!-- Row 3: Timing + Summary Teaser -->
+    <div class="row2">
+      <div class="card">
+        <div class="card-h">
+          <h2>Projected profit timing</h2>
+          <span class="hint">Active deals by settlement window</span>
+        </div>
+        <div class="pt" id="pt"></div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Top performing partners (snapshot)</h2>
+            <span class="hint">Click row to filter · Open <b>Partner Analytics</b> tab for full breakdown</span>
+          </div>
+          <button type="button" class="btn" id="jump-partners">View all partners →</button>
+        </div>
+        <div class="ptw"><table class="ptb" id="ptb-mini"></table></div>
+      </div>
+    </div>
+
+    <!-- Row 4: Stage + Interactive US State Choropleth Tile Map & Bars + Deal Type -->
+    <div class="row3">
+      <div class="card"><div class="card-h"><h2>By stage</h2><span class="hint">Click to filter</span></div><div class="bars" id="b-stage"></div></div>
+      <div class="card">
+        <div class="card-h"><h2>By state (profit heat map &amp; markets)</h2><span class="hint">Click tile or bar</span></div>
+        <div class="map-legend">
+          <span>Profit intensity:</span>
+          <i style="background:var(--surface-2)" title="No deals"></i>
+          <i class="st-tile heat-1" style="width:12px;height:10px;display:inline-block" title="Low"></i>
+          <i class="st-tile heat-2" style="width:12px;height:10px;display:inline-block"></i>
+          <i class="st-tile heat-3" style="width:12px;height:10px;display:inline-block"></i>
+          <i class="st-tile heat-4" style="width:12px;height:10px;display:inline-block"></i>
+          <i class="st-tile heat-5" style="width:12px;height:10px;display:inline-block" title="Top market"></i>
+          <span>High</span>
+        </div>
+        <div class="us-grid" id="us-map"></div>
+        <div class="bars" id="b-state"></div>
+      </div>
+      <div class="card"><div class="card-h"><h2>By deal type</h2><span class="hint">Click to filter</span></div><div class="bars" id="b-type"></div></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ACTIVE PIPELINE BOARD (KANBAN) -->
+  <div class="view-panel" id="view-kanban" role="tabpanel" hidden>
+    <div class="card" style="padding:14px 18px">
+      <div class="card-h" style="margin-bottom:10px">
+        <div>
+          <h2>Active Pipeline Kanban Board</h2>
+          <span class="hint">Drag and drop cards across stages to immediately update status &amp; recalculate pipeline totals · Click any card to inspect or edit</span>
+        </div>
+        <span class="hint" id="kanban-summary" style="font-family:var(--mono);font-weight:600"></span>
+      </div>
+      <div class="kanban-wrap" id="kanban-board"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: DEALS LEDGER -->
+  <div class="view-panel" id="view-ledger" role="tabpanel" hidden>
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <h2>Deals ledger</h2>
+          <span class="hint">Click header to sort · Hover row for <b>•••</b> quick actions · Click row to inspect or edit</span>
+        </div>
+        <span class="hint" id="tcount" style="font-family:var(--mono);font-weight:600"></span>
+      </div>
+      <div class="tw"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PARTNER ANALYTICS -->
+  <div class="view-panel" id="view-partners" role="tabpanel" hidden>
+    <div class="row-eq">
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Total profit by partner</h2>
+            <span class="hint">Closed actual + Active projected · Click bar to filter</span>
+          </div>
+        </div>
+        <div class="bars" id="b-partner-full"></div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Partner pipeline velocity &amp; concentration</h2>
+            <span class="hint">Key partner distribution insights</span>
+          </div>
+        </div>
+        <div class="pt" id="partner-insights"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <h2>Partner performance scorecard</h2>
+          <span class="hint">Ranked by total profit generated · Click any row to filter entire workspace by partner</span>
+        </div>
+        <span class="hint" id="partner-count-lbl" style="font-family:var(--mono)"></span>
+      </div>
+      <div class="ptw"><table class="ptb" id="ptb"></table></div>
+    </div>
+  </div>
+
+  <details class="defs">
+    <summary>How to read this dashboard, shortcuts &amp; metric definitions</summary>
+    <dl>
+      <dt>Workspace Views (1–4)</dt><dd>Switch seamlessly between <b>Executive Overview</b> (<code>1</code>), <b>Active Pipeline Board</b> (<code>2</code>), <b>Deals Ledger</b> (<code>3</code>), and <b>Partner Analytics</b> (<code>4</code>). All filters persist across tabs.</dd>
+      <dt>Kanban Drag &amp; Drop</dt><dd>Drag any deal card between columns in the Pipeline Board to update its stage immediately. Moving to <b>Closed</b> automatically sets Actual Profit from Projected Profit if blank.</dd>
+      <dt>Smart Auto-Calculations</dt><dd>Entering Contract Amount and Assigned Price in Add/Edit modals automatically computes Gross Spread into Projected Profit in real time.</dd>
+      <dt>Sync &amp; Backup Drawer</dt><dd>Click <b>Sync &amp; Backup</b> in the top bar to audit every local edit or added deal, export a JSON/CSV backup, or revert changes once your master <code>.xlsm</code> catches up.</dd>
+    </dl>
+  </details>
+
+  <footer>Byrd &amp; Co · Nationwide TC Deal Tracker · Executive Operations Command Center</footer>
+</div>
+
+<!-- Inline Quick-Action Floating Menu for Deals Ledger -->
+<div class="row-menu" id="row-menu" role="menu"></div>
+
+<!-- Local Overrides Sync & Backup Slide-Over Drawer -->
+<div class="drawer-ov" id="drawer-ov">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title">Local Overrides Sync &amp; Backup</h2>
+        <p class="hint" style="margin:3px 0 0;font-size:12px">Browser-saved edits &amp; additions awaiting master workbook sync</p>
+      </div>
+      <button type="button" class="btn" id="drawer-close">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot">
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn" id="export-overrides-json">Export JSON</button>
+        <button type="button" class="btn" id="export-overrides-csv">Export CSV</button>
+      </div>
+      <button type="button" class="btn danger" id="clear-all-overrides">Clear All Overrides</button>
+    </div>
+  </aside>
+</div>
+
+<!-- Add Property Modal -->
+<div class="ov" id="ov">
+  <form class="modal" id="addform" role="dialog" aria-modal="true" aria-labelledby="mt" novalidate>
+    <h2 id="mt">Add a property</h2>
+    <p class="hint" style="margin:0;color:var(--muted);font-size:12.5px">Saved locally in this browser until synced with the Deal Tracker workbook.</p>
+    <div class="fg">
+      <label class="w">Property Address *<input id="a-addr" required autocomplete="off" placeholder="123 Main St, Baltimore, MD 21201"></label>
+      <label>State<input id="a-state" maxlength="2" placeholder="MD" autocomplete="off"></label>
+      <label>Status<select id="a-status"></select></label>
+      <label>Contract Date<input id="a-contract" type="date"></label>
+      <label>Settlement Date<input id="a-settle" type="date"></label>
+      <label>Contract Amount ($)<input id="a-amount" type="number" min="0" step="any"></label>
+      <label>Assigned Price ($)<input id="a-assigned" type="number" min="0" step="any"></label>
+      <label><span>Projected Profit ($) <span class="calc-hint" id="a-proj-hint" hidden>· Auto-calculated from spread</span></span><input id="a-proj" type="number" step="any"></label>
+      <label><span>Actual Profit ($) <span class="calc-hint" id="a-act-hint" hidden>· Auto-copied from projected</span></span><input id="a-actual" type="number" step="any"></label>
+      <label>Deal Type<input id="a-type" list="dl-type" autocomplete="off"></label>
+      <label>JV / Referral Partner<input id="a-partner" list="dl-partner" autocomplete="off"></label>
+    </div>
+    <datalist id="dl-type"></datalist><datalist id="dl-partner"></datalist>
+    <div class="fa">
+      <span class="err" id="a-err" role="alert"></span>
+      <button type="button" class="btn" id="a-cancel">Cancel</button>
+      <button type="submit" class="btn pri">Save Property</button>
+    </div>
+  </form>
+</div>
+
+<!-- Deal Detail & Inline Edit Modal -->
+<div class="ov" id="detailov">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <div>
+        <h2 id="detail-title">Property details</h2>
+        <p id="detail-sub"></p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="detail-stage" id="detail-stage"></span>
+        <div class="detail-nav">
+          <button type="button" class="btn" id="detail-prev" title="Previous deal (←)">←</button>
+          <button type="button" class="btn" id="detail-next" title="Next deal (→)">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Read View -->
+    <div id="detail-view">
+      <div class="detail-grid" id="detail-grid"></div>
+      <div class="fa">
+        <button type="button" class="btn danger" id="detail-reset-edit" hidden>Revert Local Edit</button>
+        <button type="button" class="btn" id="detail-edit-btn">Edit Deal</button>
+        <button type="button" class="btn pri" id="detail-close">Close</button>
+      </div>
+    </div>
+
+    <!-- Inline Edit Form -->
+    <form id="detail-edit-form" hidden novalidate>
+      <div class="fg">
+        <label>Stage / Status<select id="e-status"></select></label>
+        <label>State<input id="e-state" maxlength="2"></label>
+        <label>Contract Date<input id="e-contract" type="date"></label>
+        <label>Settlement Date<input id="e-settle" type="date"></label>
+        <label>Contract Amount ($)<input id="e-amount" type="number" min="0" step="any"></label>
+        <label>Assigned Price ($)<input id="e-assigned" type="number" min="0" step="any"></label>
+        <label><span>Projected Profit ($) <span class="calc-hint" id="e-proj-hint" hidden>· Auto-calculated from spread</span></span><input id="e-proj" type="number" step="any"></label>
+        <label><span>Actual Profit ($) <span class="calc-hint" id="e-act-hint" hidden>· Auto-copied from projected</span></span><input id="e-actual" type="number" step="any"></label>
+        <label>Deal Type<input id="e-type" list="dl-type"></label>
+        <label>JV / Referral Partner<input id="e-partner" list="dl-partner"></label>
+      </div>
+      <div class="fa">
+        <span class="err" id="e-err" role="alert"></span>
+        <button type="button" class="btn" id="e-cancel">Cancel</button>
+        <button type="submit" class="btn pri">Save Changes</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const BASE=[{"addr":"8 Glenside Ave, Berlin, NJ","state":"NJ","contract":"2026-06-15","settle":"2026-07-15","amount":130000.0,"assigned":180000.0,"proj":null,"actual":4604.89,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"3809 Fleetwood Ave in Baltimore, MD","state":"MD","contract":"2026-06-17","settle":"2026-07-15","amount":95000.0,"assigned":115000.0,"proj":4000.0,"actual":4000.0,"status":"Closed","type":"Wholesale (JV)","partner":"Doxa Property Ventures LLC"},{"addr":"4220 Frederick Ave, Baltimore, MD, 21229","state":"MD","contract":"2026-06-23","settle":"2026-07-23","amount":90000.0,"assigned":null,"proj":0.0,"actual":null,"status":"Dead","type":"Direct to Agent","partner":null},{"addr":"272 Linden Ave, Belleville, NJ, 07109","state":"NJ","contract":"2026-06-23","settle":"2026-07-03","amount":322000.0,"assigned":30800.0,"proj":0.0,"actual":null,"status":"Dead","type":"Subto Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"39 Porter St, Malden, MA, 02148","state":"MA","contract":"2026-06-23","settle":"2026-07-14","amount":425000.0,"assigned":113000.0,"proj":12300.0,"actual":null,"status":"Marketing","type":"Subto Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"5121 Westview St, North Charleston, SC, 29418","state":"SC","contract":"2026-06-22","settle":"2026-07-13","amount":110000.0,"assigned":null,"proj":0.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"334 Stoner Ave, Westminster, MD 21157","state":"MD","contract":"2026-07-02","settle":"2026-09-28","amount":175000.0,"assigned":243500.0,"proj":24000.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"8313 Syracuse Cir, Vienna, VA 22180","state":"VA","contract":null,"settle":"2026-12-30","amount":null,"assigned":null,"proj":0.0,"actual":null,"status":"Dead","type":"Novation (JV)","partner":"Careno Investment Group LLC"},{"addr":"3142 Cohocton Ave, Point Pleasant Boro, NJ 08742","state":"NJ","contract":"2026-07-06","settle":"2026-07-31","amount":320000.0,"assigned":390000.0,"proj":7500.0,"actual":7283.1,"status":"Closed","type":"Subto Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"115 Liberty Pl Hazlet Township, NJ 07734","state":"NJ","contract":"2026-06-22","settle":"2026-07-22","amount":325000.0,"assigned":375000.0,"proj":0.0,"actual":null,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"329 Stonecastle Ave, Reisterstown, MD 21136","state":"MD","contract":null,"settle":"2026-07-13","amount":null,"assigned":null,"proj":6731.25,"actual":6731.25,"status":"Closed","type":"Retail Listing","partner":"Coldwell Banker Realty"},{"addr":"1218 Grove Ave, Shady Side MD 20764","state":"MD","contract":"2026-07-13","settle":"2026-08-28","amount":115000.0,"assigned":null,"proj":1000.0,"actual":1000.0,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"7013 Independence St, Capitol Heights, MD, 20743","state":"MD","contract":"2026-07-20","settle":"2026-08-20","amount":226000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":null,"partner":null},{"addr":"1500 Yarrow Court, Williamstown, NJ, 08094","state":"NJ","contract":"2026-07-22","settle":"2026-08-22","amount":220000.0,"assigned":325000.0,"proj":15722.0,"actual":15722.0,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"778 Tryme Rd, Reva, VA 22735","state":"VA","contract":"2026-08-01","settle":"2026-08-26","amount":15000.0,"assigned":16000.0,"proj":3200.0,"actual":null,"status":"Closed","type":null,"partner":null},{"addr":"4439 17th St N, Arlington, VA 22207","state":"VA","contract":"2026-08-17","settle":"2026-09-24","amount":932000.0,"assigned":950000.0,"proj":3600.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Doxa Property Ventures LLC"},{"addr":"14 Roselle Ave, Goose Creek, SC 29445","state":"SC","contract":"2026-08-03","settle":"2026-08-25","amount":155000.0,"assigned":185000.0,"proj":4500.0,"actual":4500.0,"status":"Closed","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"2509 Liberty Heights Ave, Baltimore, MD 21215","state":"MD","contract":"2026-08-07","settle":"2026-09-07","amount":100000.0,"assigned":125000.0,"proj":4000.0,"actual":9000.0,"status":"Closed","type":"Wholesale (JV)","partner":"Doxa Property Ventures LLC"},{"addr":"1416 S Delaware St, Paulsboro, NJ 08066","state":"NJ","contract":"2026-08-26","settle":"2026-09-26","amount":130000.0,"assigned":null,"proj":20000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"51 Waters Rd, Greenwich, NY, 12834","state":"NY","contract":"2026-08-20","settle":"2026-09-20","amount":250000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Byrd & Co"},{"addr":"6 King Alex Ct, Sparta, NJ, 07871","state":"NJ","contract":"2026-08-25","settle":"2026-09-25","amount":530000.0,"assigned":null,"proj":15000.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Byrd & Co"},{"addr":"165 Red Mountain Ave, Torring, CT, 06790","state":"CT","contract":"2026-08-26","settle":"2026-09-26","amount":90000.0,"assigned":140000.0,"proj":15494.54,"actual":14559.66,"status":"Closed","type":"Wholesale (JV)","partner":"Byrd & Co"},{"addr":"475 Layside Dr, Winchester, VA, 22602","state":"VA","contract":"2026-08-05","settle":"2026-08-26","amount":140000.0,"assigned":250000.0,"proj":14153.46,"actual":14153.46,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"706 Doris Ter, Neptune, NJ 07753","state":"NJ","contract":"2026-08-28","settle":"2026-09-28","amount":260000.0,"assigned":400000.0,"proj":15420.0,"actual":14979.78,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"1901 Indian River Blvd, Vero Beach, FL 32960","state":"FL","contract":"2026-08-28","settle":"2026-09-30","amount":95000.0,"assigned":null,"proj":3491.8,"actual":null,"status":"Marketing","type":"Wholesale","partner":"Executive Pro"},{"addr":"12415 Sickles Ln, Spotsylvania, VA 22551","state":"VA","contract":"2026-08-27","settle":"2026-09-27","amount":90000.0,"assigned":null,"proj":0.0,"actual":null,"status":"Marketing","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"534 Crider Hill Rd, Pittsburgh, PA, 15237","state":"PA","contract":"2026-08-30","settle":"2026-09-30","amount":215000.0,"assigned":null,"proj":0.0,"actual":null,"status":"Marketing","type":"Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"3438 East 1345 North, Ballard, UT 84066","state":"UT","contract":"2026-08-13","settle":"2026-09-14","amount":140000.0,"assigned":165000.0,"proj":0.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"37306 Massa Ct, Palmdale, CA 93552","state":"CA","contract":"2026-08-31","settle":"2026-09-30","amount":305000.0,"assigned":null,"proj":9106.21,"actual":null,"status":"Dead","type":"Subto Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"108 Soliel Way, Pendleton, SC 29670","state":"SC","contract":"2026-08-31","settle":"2026-09-18","amount":250000.0,"assigned":null,"proj":0.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"35 Alexandra Way, Clinton NJ, 08809","state":"NJ","contract":"2026-09-01","settle":"2026-10-01","amount":185000.0,"assigned":285000.0,"proj":11250.0,"actual":8490.0,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier Properties"},{"addr":"7611 Harpers Drive, Fort Washington, Maryland 20744","state":"MD","contract":"2026-09-02","settle":"2026-10-16","amount":168000.0,"assigned":270000.0,"proj":26000.0,"actual":null,"status":null,"type":"Wholesale (JV)","partner":"Foreclosure Solutions USA"},{"addr":"15124 Fm 2331, Godley, TX 76044","state":"TX","contract":"2026-09-02","settle":"2026-10-02","amount":250000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":null,"partner":null},{"addr":"1279 Peake St, Holly Hill, SC 29059","state":"SC","contract":"2026-09-10","settle":"2026-10-09","amount":87750.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"1439 Menager Rd, Memphis, TN 38106","state":"TN","contract":null,"settle":null,"amount":20000.0,"assigned":30000.0,"proj":4000.0,"actual":3680.0,"status":"Closed","type":"Wholesale (JV)","partner":null},{"addr":"7131 Chameroy Ct, Charlotte, NC 28270","state":"NC","contract":"2026-09-08","settle":"2026-10-08","amount":230000.0,"assigned":295000.0,"proj":9750.0,"actual":null,"status":"Escrow","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"102 Ellery Ave, Irvington, NJ 07111","state":"NJ","contract":"2026-09-16","settle":"2026-10-02","amount":275000.0,"assigned":300000.0,"proj":3750.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Tri States Premier LLC"},{"addr":"2035 Windsor Ave SW Roanoke, VA 24015","state":"VA","contract":"2026-09-18","settle":null,"amount":null,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Subto Wholesale (JV)","partner":"Tri States Premier LLC"},{"addr":"2122 Park Ave, Baltimore, MD, 21217","state":"MD","contract":"2026-09-16","settle":"2026-11-03","amount":120000.0,"assigned":130000.0,"proj":2000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"505 S Van Buren St, Wilmington, DE, 19805","state":"DE","contract":"2026-09-18","settle":"2026-10-09","amount":90000.0,"assigned":102500.0,"proj":2500.0,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"5201 Atlantic Ave 408, Ocean City MD 21842","state":"MD","contract":"2026-09-23","settle":"2026-10-23","amount":115000.0,"assigned":200000.0,"proj":9978.0,"actual":9740.0,"status":"Closed","type":"Wholesale (JV)","partner":"Tri States Premier LLC"},{"addr":"94 Durfee St, New Bedford, MA, 02740","state":"MA","contract":"2026-09-25","settle":"2026-10-23","amount":null,"assigned":null,"proj":null,"actual":null,"status":"Marketing","type":"Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"7340 Sawgrass Dr, Dawsonville, GA, 30534","state":"GA","contract":"2026-09-30","settle":"2026-10-30","amount":385000.0,"assigned":465000.0,"proj":null,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"1841 Village Green Dr #W-146, Hyattsville/Landover MD 20785","state":"MD","contract":"2026-10-05","settle":"2026-11-05","amount":115000.0,"assigned":135000.0,"proj":3000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"423 S Riverhills Dr, Temple Terrace, FL, 33617","state":"FL","contract":"2026-10-05","settle":"2026-11-05","amount":null,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Tri States Premier LLC"},{"addr":"1208 Nelson St, Richmond, VA","state":"VA","contract":"2026-09-29","settle":"2026-10-23","amount":50000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Noble Axis LLC"},{"addr":"3423 Clay St NE, Washington DC 20019","state":"DC","contract":"2026-09-29","settle":"2026-10-23","amount":200000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Noble Axis LLC"},{"addr":"12745 9th Ave, Victorville, CA, 92395","state":"CA","contract":"2026-10-06","settle":null,"amount":185000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale (JV)","partner":"Homeowner Foreclosure Prevention LLC"},{"addr":"48 Burroughs Way, Maplewood, NJ 07040","state":"NJ","contract":"2026-09-25","settle":"2026-10-22","amount":495000.0,"assigned":600000.0,"proj":12000.0,"actual":22768.66,"status":"Closed","type":"Double Close","partner":null},{"addr":"45 Traders Ln West Yarmouth, MA 02673","state":"MA","contract":"2026-10-09","settle":"2026-10-23","amount":280000.0,"assigned":365000.0,"proj":34000.0,"actual":30000.0,"status":"Closed","type":"Wholesale (JV)","partner":null},{"addr":"14 Forest Dr Lavale MD MD 21502","state":"MD","contract":"2026-10-06","settle":"2026-11-06","amount":135000.0,"assigned":155000.0,"proj":3000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"26 Swan Ave, Fitchburg, MA, 01420","state":"MA","contract":"2026-10-06","settle":"2026-11-06","amount":209500.0,"assigned":null,"proj":null,"actual":null,"status":"Marketing","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"656 6th, Newtonville, NJ, 08346","state":"NJ","contract":"2026-10-13","settle":"2026-11-06","amount":82000.0,"assigned":null,"proj":null,"actual":null,"status":"Marketing","type":"Wholesale (JV)","partner":"Tri States Premier LLC"},{"addr":"908 Osborne Ave, Anderson SC","state":"SC","contract":"2026-10-19","settle":"2026-11-06","amount":7000.0,"assigned":15000.0,"proj":1200.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale (JV)","partner":"Integrity Property Acquisitions, LLC"},{"addr":"624 Pennsylvania Ave, Aurora, IL 60506","state":"IL","contract":"2026-10-22","settle":"2026-11-23","amount":125000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Wholesale","partner":"Byrd & Co"},{"addr":"116 E John St, Mount Olive, NC 28365","state":"NC","contract":"2026-10-21","settle":"2026-11-21","amount":95000.0,"assigned":null,"proj":null,"actual":null,"status":"Marketing","type":"Wholesale","partner":"Byrd & Co"},{"addr":"4928 Scotts Creek Pkwy, Hermitage, TN 37076","state":"TN","contract":"2026-10-22","settle":"2026-11-22","amount":95000.0,"assigned":115000.0,"proj":8000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale","partner":"Byrd & Co"},{"addr":"9098 Goldamber Garth, Columbia, MD 21045","state":"MD","contract":"2026-10-30","settle":"2026-11-09","amount":325000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":"Flip","partner":null},{"addr":"7939 Sweet Grove Ct, Charlotte, NC 28269","state":"NC","contract":"2026-10-23","settle":"2026-11-23","amount":245000.0,"assigned":275000.0,"proj":12000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale","partner":null},{"addr":"1103 Elliott Dr, Murfreesboro, TN 37129","state":"TN","contract":"2026-10-26","settle":"2026-11-26","amount":120000.0,"assigned":165000.0,"proj":18000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale","partner":null},{"addr":"2118 Westwood Ave, Baltimore, MD 21217","state":"MD","contract":"2026-10-22","settle":"2026-11-13","amount":42000.0,"assigned":null,"proj":null,"actual":null,"status":"Dead","type":null,"partner":null},{"addr":"11 S Davis Ave, Audubon, NJ 08106","state":"NJ","contract":"2026-10-28","settle":"2026-11-13","amount":50000.0,"assigned":190000.0,"proj":52000.0,"actual":null,"status":"Closing Scheduled","type":"Double Close","partner":null},{"addr":"18 Frost Ave, Phillipsburg, NJ 08865","state":"NJ","contract":"2026-11-01","settle":"2026-12-01","amount":350000.0,"assigned":372500.0,"proj":10000.0,"actual":null,"status":"Closing Scheduled","type":"Wholesale","partner":null}];
+const SNAP_NAME='2026_Nationwide_TC_Dashboard.xlsm';
+let DEALS=[], FILEDEALS=null, FILEINFO=null;
+const ACTIVE=['Lead','Contracted','Escrow','Marketing','Closing Scheduled'];
+const STAGES=['Lead','Contracted','Marketing','Escrow','Closing Scheduled','Closed','Dead'];
+const KANBAN_STAGES=['Lead','Contracted','Marketing','Escrow','Closing Scheduled','Closed'];
+const grp=d=>d.status==='Closed'?'Closed':d.status==='Dead'?'Dead':ACTIVE.includes(d.status)?'Active':'Unassigned';
+const TODAY=new Date(); TODAY.setHours(12,0,0,0);
+const day=s=>s?new Date(s+'T12:00:00'):null;
+const diffDays=(a,b)=>Math.round((a-b)/864e5);
+
+/* ===== SETTING: paste your live feed web app address between the quotes. The page then loads AND saves every edit through your Google script, so changes survive a refresh even where the browser blocks storage (Google Sites embeds). ===== */
+const FEED_URL='';
+let STORE_OK=true;const MEM={};
+try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){STORE_OK=false}
+const ls={get:(k,d)=>{try{const v=STORE_OK?localStorage.getItem(k):MEM[k];return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{const j=JSON.stringify(v);MEM[k]=j;try{if(STORE_OK)localStorage.setItem(k,j)}catch(e){STORE_OK=false}}};
+let pushT=null,pushPending=false,overlayOK=null;
+function pushOverlay(){
+  if(!feedURL)return;pushPending=true;clearTimeout(pushT);
+  pushT=setTimeout(async()=>{
+    try{
+      const u=new URL(feedURL);
+      const r=await fetch(u.origin+u.pathname,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:u.searchParams.get('key'),edits:EDITS,manual:MANUAL})});
+      const j=await r.json();if(j&&j.error)throw new Error(j.error);
+      pushPending=false;toast('Saved for everyone');
+    }catch(e){toast('Could not reach the Google script. This change is kept in this browser only.')}
+  },600);
+}
+function saveOverlay(){ls.set('tc-edits',EDITS);ls.set('tc-manual',MANUAL);pushOverlay()}
+let MANUAL=ls.get('tc-manual',[]);
+let EDITS=ls.get('tc-edits',{});
+const nAddr=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+function prep(d){
+  d.g=grp(d);
+  d.type=d.type||'Unspecified';
+  d.partner=d.partner||'No partner';
+  d.sd=day(d.settle);
+  d.cd=day(d.contract);
+  d.profit=d.g==='Closed'?(d.actual!=null?d.actual:(d.proj||0)):d.g==='Active'?(d.proj||0):0;
+  d.left=d.sd?diffDays(d.sd,TODAY):null;
+  d.dtc=(d.sd&&d.cd)?diffDays(d.sd,d.cd):null;
+  d.overdue=(d.g==='Active'||d.g==='Unassigned')&&d.left!==null&&d.left<0;
+  return d;
+}
+
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const compact=n=>{const a=Math.abs(n);return(n<0?'-':'')+(a>=1e3?'$'+(Math.round(a/100)/10).toString().replace(/\.0$/,'')+'K':'$'+Math.round(a))};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate=d=>d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+const COL={Closed:'var(--closed)',Active:'var(--active)',Dead:'var(--dead)',Unassigned:'var(--dead)'};
+
+const F={group:'All',state:'',type:'',partner:'',q:'',status:'',from:'',to:'',month:'',kpiFilter:'',minProfit:0,jvOnly:false};
+let activePreset='all';
+let activeView='overview';
+let alertDismissed=false;
+let metric='profit', sort={k:'sd',dir:1};
+try{const m=localStorage.getItem('tc-metric'); if(m==='deals'||m==='profit')metric=m}catch(e){}
+try{const v=localStorage.getItem('tc-view'); if(['overview','kanban','ledger','partners'].includes(v))activeView=v}catch(e){}
+
+function passes(d,skip){
+  if(skip!=='group'&&F.group!=='All'&&d.g!==F.group)return false;
+  if(skip!=='status'&&F.status&&d.status!==F.status)return false;
+  if(skip!=='state'&&F.state&&d.state!==F.state)return false;
+  if(skip!=='type'&&F.type&&d.type!==F.type)return false;
+  if(skip!=='partner'&&F.partner&&d.partner!==F.partner)return false;
+  if(skip!=='month'&&F.month&&(!d.settle||!d.settle.startsWith(F.month)))return false;
+  if(F.minProfit>0&&(d.profit||0)<F.minProfit)return false;
+  if(F.jvOnly&&!String(d.type).toLowerCase().includes('jv'))return false;
+  if(skip!=='kpi'&&F.kpiFilter){
+    if(F.kpiFilter==='closed'&&d.g!=='Closed')return false;
+    if(F.kpiFilter==='active'&&d.g!=='Active')return false;
+    if(F.kpiFilter==='next7'&&!(d.g==='Active'&&d.left!==null&&d.left>=0&&d.left<=7))return false;
+    if(F.kpiFilter==='overdue'&&!d.overdue)return false;
+  }
+  if(F.q&&!d.addr.toLowerCase().includes(F.q.toLowerCase()))return false;
+  if(F.from&&(!d.settle||d.settle<F.from))return false;
+  if(F.to&&(!d.settle||d.settle>F.to))return false;
+  return true;
+}
+const rows=skip=>DEALS.filter(d=>passes(d,skip));
+const sum=(a,f)=>a.reduce((s,d)=>s+(f(d)||0),0);
+
+/* Multi-Tab Workspace Switcher */
+function switchView(v){
+  activeView=v;
+  try{localStorage.setItem('tc-view',v)}catch(e){}
+  document.querySelectorAll('.nav-tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));
+  document.querySelectorAll('.view-panel').forEach(p=>p.hidden=(p.id!=='view-'+v));
+  closeRowMenu();
+}
+document.querySelectorAll('.nav-tab').forEach(t=>{
+  t.onclick=()=>switchView(t.dataset.view);
+});
+$('jump-partners').onclick=()=>switchView('partners');
+
+/* Tooltip */
+const tip=$('tip');
+document.addEventListener('mouseover',e=>{
+  const t=e.target.closest('[data-tip]');
+  if(!t){tip.style.display='none';return}
+  tip.innerHTML=t.dataset.tip;
+  tip.style.display='block';
+});
+document.addEventListener('mousemove',e=>{
+  if(tip.style.display==='block'){
+    const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-12);
+    tip.style.left=x+'px';
+    tip.style.top=(e.clientY+16)+'px';
+  }
+});
+document.addEventListener('mouseleave',()=>tip.style.display='none');
+
+/* Filter Controls & Quick Presets */
+function opts(sel,label,vals){sel.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+const uniq=k=>[...new Set(DEALS.map(d=>d[k]))].sort();
+function fillSelects(){
+  [['f-state','All states',uniq('state').filter(Boolean),'state'],
+   ['f-type','All deal types',uniq('type'),'type'],
+   ['f-partner','All partners',uniq('partner'),'partner']].forEach(([id,l,v,k])=>{
+    opts($(id),l,v);
+    $(id).value=v.includes(F[k])?F[k]:'';
+    if(!v.includes(F[k]))F[k]='';
+  });
+}
+
+function resetAllFilters(keepPreset=false){
+  Object.assign(F,{group:'All',state:'',type:'',partner:'',q:'',status:'',from:'',to:'',month:'',kpiFilter:'',minProfit:0,jvOnly:false});
+  $('f-q').value='';$('f-from').value='';$('f-to').value='';
+  $('f-state').value='';$('f-type').value='';$('f-partner').value='';
+  if(!keepPreset)activePreset='all';
+  render();
+}
+
+document.querySelectorAll('.preset-chip').forEach(btn=>{
+  btn.onclick=()=>{
+    const p=btn.dataset.preset;
+    resetAllFilters(true);
+    activePreset=p;
+    if(p==='this_month'){
+      const ym=TODAY.toISOString().slice(0,7);
+      F.month=ym;
+    }else if(p==='high_value'){
+      F.minProfit=15000;
+    }else if(p==='jv_only'){
+      F.jvOnly=true;
+    }else if(p==='action_needed'){
+      F.group='Active';
+      F.kpiFilter='overdue';
+    }
+    render();
+  };
+});
+
+$('seg-group').innerHTML=['All','Active','Closed','Dead'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g==='All'}">${g}</button>`).join('');
+$('seg-group').onclick=e=>{const b=e.target.closest('button');if(!b)return;activePreset='';F.group=b.dataset.g;F.status='';F.kpiFilter='';render()};
+$('seg-metric').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;try{localStorage.setItem('tc-metric',metric)}catch(x){}render()};
+$('f-state').onchange=e=>{activePreset='';F.state=e.target.value;render()};
+$('f-type').onchange=e=>{activePreset='';F.type=e.target.value;render()};
+$('f-partner').onchange=e=>{activePreset='';F.partner=e.target.value;render()};
+$('f-q').oninput=e=>{activePreset='';F.q=e.target.value.trim();render()};
+$('f-from').onchange=e=>{activePreset='';F.from=e.target.value;render()};
+$('f-to').onchange=e=>{activePreset='';F.to=e.target.value;render()};
+$('clear').onclick=()=>resetAllFilters(false);
+
+function renderActivePills(){
+  const pills=[];
+  if(F.group!=='All')pills.push(['Group: '+F.group,()=>{F.group='All'}]);
+  if(F.status)pills.push(['Stage: '+F.status,()=>{F.status=''}]);
+  if(F.state)pills.push(['State: '+F.state,()=>{F.state='';$('f-state').value=''}]);
+  if(F.type)pills.push(['Type: '+F.type,()=>{F.type='';$('f-type').value=''}]);
+  if(F.partner)pills.push(['Partner: '+F.partner,()=>{F.partner='';$('f-partner').value=''}]);
+  if(F.minProfit>0)pills.push(['Profit ≥ '+compact(F.minProfit),()=>{F.minProfit=0}]);
+  if(F.jvOnly)pills.push(['JV Deals Only',()=>{F.jvOnly=false}]);
+  if(F.month){
+    const mName=new Date(F.month+'-15T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+    pills.push(['Month: '+mName,()=>{F.month=''}]);
+  }
+  if(F.kpiFilter){
+    const labels={closed:'Closed deals',active:'Active deals',next7:'Closing in 7 days',overdue:'Overdue closings'};
+    pills.push(['Focus: '+labels[F.kpiFilter],()=>{F.kpiFilter=''}]);
+  }
+  if(F.q)pills.push(['Search: "'+F.q+'"',()=>{F.q='';$('f-q').value=''}]);
+  if(F.from)pills.push(['From: '+F.from,()=>{F.from='';$('f-from').value=''}]);
+  if(F.to)pills.push(['To: '+F.to,()=>{F.to='';$('f-to').value=''}]);
+
+  const box=$('active-pills');
+  box.hidden=pills.length===0;
+  $('clear').hidden=pills.length===0;
+  box.innerHTML=pills.map(([label],idx)=>`<span class="f-pill">${esc(label)}<button type="button" data-pidx="${idx}" aria-label="Remove filter">×</button></span>`).join('');
+  box.onclick=e=>{
+    const b=e.target.closest('button[data-pidx]');
+    if(!b)return;
+    activePreset='';
+    pills[+b.dataset.pidx][1]();
+    render();
+  };
+}
+
+/* Executive Bottleneck Alert Banner */
+function renderExecAlert(){
+  const odCount=DEALS.filter(d=>d.overdue).length;
+  const missingActCount=DEALS.filter(d=>d.g==='Closed'&&d.actual==null).length;
+  const banner=$('exec-alert');
+  if(alertDismissed || (odCount===0 && missingActCount===0)){
+    banner.hidden=true;
+    return;
+  }
+  const parts=[];
+  if(odCount>0)parts.push(`<b>${odCount} active deal${odCount===1?' has':'s have'} passed settlement date</b>`);
+  if(missingActCount>0)parts.push(`<b>${missingActCount} closed deal${missingActCount===1?' is':'s are'} missing actual profit</b>`);
+  $('exec-alert-msg').innerHTML=`Attention required: ${parts.join(' · ')}.`;
+  $('exec-alert-review').hidden=(odCount===0);
+  banner.hidden=false;
+}
+$('exec-alert-review').onclick=()=>{
+  resetAllFilters(true);
+  activePreset='action_needed';
+  F.group='Active';
+  F.kpiFilter='overdue';
+  render();
+  switchView('ledger');
+};
+$('exec-alert-dismiss').onclick=()=>{
+  alertDismissed=true;
+  $('exec-alert').hidden=true;
+};
+
+/* SVG Sparkline Builder & Smooth KPI Number Count-Up */
+function buildSparklineSVG(series, color, uid){
+  const vals=series.length>1?series:[0, ...(series.length?series:[0])];
+  const max=Math.max(1, ...vals);
+  const min=Math.min(0, ...vals);
+  const span=Math.max(1, max-min);
+  const W=140, H=26, pad=2;
+  const pts=vals.map((v,i)=>{
+    const x=(i/(vals.length-1))*W;
+    const y=H - pad - ((v-min)/span)*(H-pad*2);
+    return [x,y];
+  });
+  const lineD=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaD=`${lineD} L${W},${H} L0,${H} Z`;
+  const last=pts[pts.length-1];
+  return `<svg class="kpi-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sp-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaD}" fill="url(#sp-${uid})"/>
+    <path d="${lineD}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="${color}"/>
+  </svg>`;
+}
+
+const prevKpiNums={};
+function animateKpiNumbers(){
+  document.querySelectorAll('.kpi .v[data-target]').forEach(el=>{
+    const key=el.dataset.kkey;
+    const target=parseFloat(el.dataset.target);
+    const fmt=el.dataset.fmt;
+    if(isNaN(target))return;
+    const start=prevKpiNums[key]!=null?prevKpiNums[key]:0;
+    prevKpiNums[key]=target;
+    if(Math.abs(target-start)<0.01){
+      el.textContent=formatKpiVal(target,fmt);
+      return;
+    }
+    const dur=380;
+    const t0=performance.now();
+    const step=now=>{
+      const p=Math.min(1,(now-t0)/dur);
+      const ease=1-Math.pow(1-p,3);
+      const cur=start+(target-start)*ease;
+      el.textContent=formatKpiVal(cur,fmt);
+      if(p<1)requestAnimationFrame(step);
+      else el.textContent=formatKpiVal(target,fmt);
+    };
+    requestAnimationFrame(step);
+  });
+}
+function formatKpiVal(v,fmt){
+  if(fmt==='money')return money(v);
+  if(fmt==='pct')return v.toFixed(1)+'%';
+  if(fmt==='days')return Math.round(v)+' days';
+  return String(Math.round(v));
+}
+
+/* Interactive KPIs with Sparklines */
+function kpis(){
+  const r=rows('kpi'), cl=r.filter(d=>d.g==='Closed'), ac=r.filter(d=>d.g==='Active'), de=r.filter(d=>d.g==='Dead');
+  const rate=(cl.length+de.length)?(cl.length/(cl.length+de.length))*100:null;
+  const dt=cl.filter(d=>d.dtc!==null); const avgD=dt.length?sum(dt,d=>d.dtc)/dt.length:null;
+  const od=r.filter(d=>d.overdue).length;
+  const next7=ac.filter(d=>d.left!==null&&d.left>=0&&d.left<=7).length;
+  const clWith=cl.filter(d=>d.actual!=null);
+
+  const months=[...new Set(DEALS.filter(d=>d.settle).map(d=>d.settle.slice(0,7)))].sort();
+  const sClosed=months.map(m=>sum(cl.filter(d=>d.settle&&d.settle.startsWith(m)),d=>d.actual||d.proj||0));
+  const sActive=months.map(m=>sum(ac.filter(d=>d.settle&&d.settle.startsWith(m)),d=>d.proj||0));
+  const sRate=months.map(m=>{
+    const mc=cl.filter(d=>d.settle&&d.settle.startsWith(m)).length;
+    const md=de.filter(d=>d.settle&&d.settle.startsWith(m)).length;
+    return (mc+md)?(mc/(mc+md))*100:0;
+  });
+  const sDays=months.map(m=>{
+    const md=dt.filter(d=>d.settle&&d.settle.startsWith(m));
+    return md.length?sum(md,d=>d.dtc)/md.length:0;
+  });
+  const sNext7=months.map(m=>ac.filter(d=>d.settle&&d.settle.startsWith(m)).length);
+  const sOverdue=months.map(m=>r.filter(d=>d.overdue&&d.settle&&d.settle.startsWith(m)).length);
+
+  const items=[
+    {key:'cp',l:'Closed profit',num:sum(cl,d=>d.actual||d.proj||0),fmt:'money',s:cl.length+' closed'+(clWith.length?' · avg '+compact(sum(clWith,d=>d.actual)/clWith.length):''),warn:false,kf:'closed',spark:sClosed,col:'#2563eb'},
+    {key:'ap',l:'Active projected',num:sum(ac,d=>d.proj),fmt:'money',s:ac.length+' active in pipeline',warn:false,kf:'active',spark:sActive,col:'#f97316'},
+    {key:'cr',l:'Close rate',num:rate,fmt:'pct',s:cl.length+' closed vs '+de.length+' dead',warn:false,kf:'',spark:sRate,col:'#10b981'},
+    {key:'ad',l:'Avg days to close',num:avgD,fmt:'days',s:'contract to settlement',warn:false,kf:'',spark:sDays,col:'#6366f1'},
+    {key:'n7',l:'Closing in 7 days',num:next7,fmt:'int',s:'active deals due this week',warn:false,kf:'next7',spark:sNext7,col:'#0ea5e9'},
+    {key:'od',l:'Closings overdue',num:od,fmt:'int',s:'date passed, needs update',warn:od>0,kf:'overdue',spark:sOverdue,col:od>0?'#ef4444':'#94a3b8'}
+  ];
+
+  $('kpis').innerHTML=items.map(it=>{
+    const pressed=it.kf&&F.kpiFilter===it.kf;
+    const valHtml=it.num===null
+      ?`<div class="v">n/a</div>`
+      :`<div class="v" data-kkey="${it.key}" data-target="${it.num}" data-fmt="${it.fmt}">${formatKpiVal(it.num,it.fmt)}</div>`;
+    return `<button type="button" class="kpi${it.warn?' warn':''}" ${it.kf?`data-kf="${it.kf}"`:'disabled style="cursor:default"'} aria-pressed="${pressed}">
+      <div>
+        <div class="kpi-top"><div class="l">${it.l}</div></div>
+        ${valHtml}
+        <div class="s">${it.s}</div>
+      </div>
+      ${buildSparklineSVG(it.spark, it.col, it.key)}
+    </button>`;
+  }).join('');
+  animateKpiNumbers();
+}
+$('kpis').onclick=e=>{
+  const k=e.target.closest('.kpi[data-kf]');
+  if(!k)return;
+  activePreset='';
+  const kf=k.dataset.kf;
+  F.kpiFilter=F.kpiFilter===kf?'':kf;
+  render();
+};
+
+/* Interactive Month Chart */
+function monthChart(){
+  const r=rows('month').filter(d=>d.sd&&(d.g==='Closed'||d.g==='Active'));
+  const key=d=>d.settle.slice(0,7);
+  const keys=[...new Set(DEALS.filter(d=>d.sd&&(d.g==='Closed'||d.g==='Active')).map(key))].sort();
+  const lbl=k=>new Date(k+'-15T12:00:00').toLocaleDateString('en-US',{month:'short'});
+  const val=d=>metric==='profit'?d.profit:1;
+  const data=keys.map(k=>{
+    const m=r.filter(d=>key(d)===k);
+    return {
+      k,
+      c:sum(m.filter(d=>d.g==='Closed'),val),
+      a:sum(m.filter(d=>d.g==='Active'),val),
+      nc:m.filter(d=>d.g==='Closed').length,
+      na:m.filter(d=>d.g==='Active').length
+    };
+  });
+  const max=Math.max(1,...data.map(d=>d.c+d.a));
+  const f=metric==='profit'?compact:(n=>String(n));
+  $('mtitle').textContent=metric==='profit'?'Profit by settlement month':'Deals by settlement month';
+  $('legend').innerHTML=`<span><i style="background:var(--closed)"></i>Closed${metric==='profit'?' (actual)':''}</span><span><i style="background:var(--active)"></i>Active${metric==='profit'?' (projected)':''}</span>`;
+  const H=215;
+  $('cols').innerHTML=data.map(d=>{
+    const tipText=`<b>${new Date(d.k+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}</b><br>Closed: ${d.nc} deals`+(metric==='profit'?', '+money(d.c):'')+`<br>Active: ${d.na} deals`+(metric==='profit'?', '+money(d.a):'')+`<br><i>Click to filter month</i>`;
+    const sel=F.month===d.k;
+    return `<button type="button" class="col" data-month="${d.k}" aria-pressed="${sel}" data-tip="${esc(tipText)}">
+      <span class="tot">${(d.c+d.a)?f(d.c+d.a):''}</span>
+      <div class="stack">
+        ${d.a?`<span style="height:${Math.max(3,d.a/max*H)}px;background:var(--active)"></span>`:''}
+        ${d.c?`<span style="height:${Math.max(3,d.c/max*H)}px;background:var(--closed)"></span>`:''}
+      </div>
+    </button>`;
+  }).join('')||'<div class="empty">No closed or active deals match these filters.</div>';
+  $('mlabels').innerHTML=data.map(d=>`<span>${lbl(d.k)}</span>`).join('');
+}
+$('cols').onclick=e=>{
+  const c=e.target.closest('.col[data-month]');
+  if(!c)return;
+  activePreset='';
+  F.month=F.month===c.dataset.month?'':c.dataset.month;
+  render();
+};
+
+/* Needs Attention */
+const LOW=3000;
+function attention(){
+  const r=rows().filter(d=>d.g==='Active'||d.g==='Unassigned').filter(d=>d.left!==null).sort((a,b)=>a.left-b.left);
+  const items=r.filter(d=>d.left<=7);
+  $('ahint').textContent=items.length+' items · click to inspect';
+  $('alist').innerHTML=items.length?items.map(d=>{
+    const late=d.left<0;
+    const f=late?`Overdue ${-d.left}d`:d.left===0?'Due Today':`In ${d.left}d`;
+    return `<div class="arow" data-deal="${esc(d.addr)}" tabindex="0">
+      <div class="ad" title="${esc(d.addr)}">${esc(d.addr)}</div>
+      <span class="flag ${late?'late':'soon'}">${f}</span>
+      <div class="am">${esc(d.status||'No status')} · ${esc(d.type)} · settles ${fmtDate(d.sd)}${d.proj?' · '+money(d.proj):''}</div>
+    </div>`;
+  }).join(''):'<div class="empty">All clear — nothing overdue or closing within 7 days.</div>';
+
+  const r2=rows();
+  const checks=[
+    ['Closed deals missing actual profit',r2.filter(d=>d.g==='Closed'&&d.actual==null).length],
+    ['Active deals under $3,000 projected',r2.filter(d=>d.g==='Active'&&d.proj>0&&d.proj<LOW).length],
+    ['Active deals missing settlement date',r2.filter(d=>d.g==='Active'&&!d.settle).length],
+    ['Deals missing a deal type',r2.filter(d=>d.type==='Unspecified').length],
+    ['Deals missing a status',r2.filter(d=>d.g==='Unassigned').length]
+  ];
+  $('dq').innerHTML='<h2>Data hygiene checks</h2>'+checks.map(([l,n])=>`<div class="it"><span>${l}</span><span class="n ${n?'bad':''}">${n?'Review · '+n:'OK · 0'}</span></div>`).join('');
+}
+$('alist').onclick=e=>{
+  const row=e.target.closest('.arow[data-deal]');
+  if(row)openDealDetail(row.dataset.deal);
+};
+
+/* Pipeline Conversion Funnel */
+function renderFunnel(){
+  const r=rows('status');
+  const stageOrder=['Lead','Contracted','Marketing','Escrow','Closing Scheduled','Closed'];
+  const counts=stageOrder.map(s=>{
+    const m=r.filter(d=>d.status===s);
+    return {s, n:m.length, p:sum(m,d=>d.profit)};
+  });
+  const totalNonDead=r.filter(d=>d.g!=='Dead').length;
+  const maxN=Math.max(1, ...counts.map(c=>c.n), totalNonDead);
+  const closedCount=counts.find(c=>c.s==='Closed').n;
+  const deadCount=r.filter(d=>d.g==='Dead').length;
+  const winRate=(closedCount+deadCount)?Math.round(closedCount/(closedCount+deadCount)*100)+'% win rate':'n/a';
+  $('funnel-rate').textContent=winRate;
+
+  $('funnel').innerHTML=counts.map(c=>{
+    const pct=Math.max(c.n?8:0, Math.round((c.n/maxN)*100));
+    const color=c.s==='Closed'?'var(--closed)':'var(--active)';
+    const sel=F.status===c.s;
+    return `<button type="button" class="f-step" data-stage="${c.s}" aria-pressed="${sel}">
+      <span class="fn">${c.s}</span>
+      <div class="fbar-wrap"><div class="fbar" style="width:${pct}%;background:${color}">${c.n>0?c.n:''}</div></div>
+      <span class="fstat">${c.p?compact(c.p):'—'}</span>
+    </button>`;
+  }).join('');
+}
+$('funnel').onclick=e=>{
+  const b=e.target.closest('.f-step[data-stage]');
+  if(!b)return;
+  activePreset='';
+  const st=b.dataset.stage;
+  F.status=F.status===st?'':st;
+  if(F.status)F.group='All';
+  render();
+};
+
+/* Projected vs Actual Profit Variance */
+function renderVariance(){
+  const cl=rows().filter(d=>d.g==='Closed' && d.actual!=null && d.proj!=null);
+  const netVar=sum(cl, d=>(d.actual - d.proj));
+  $('var-net').textContent=(netVar>=0?'+':'')+money(netVar)+' net variance';
+  $('var-net').style.color=netVar>=0?'var(--good)':'var(--crit)';
+
+  if(!cl.length){
+    $('var-list').innerHTML='<div class="empty">No closed deals with both projected and actual profit in current view.</div>';
+    return;
+  }
+  const sorted=cl.slice().sort((a,b)=>Math.abs(b.actual-b.proj)-Math.abs(a.actual-a.proj));
+  $('var-list').innerHTML=sorted.map(d=>{
+    const diff=d.actual - d.proj;
+    const cls=diff>0?'pos':diff<0?'neg':'neu';
+    const sign=diff>0?'+':'';
+    return `<div class="var-row" data-deal="${esc(d.addr)}">
+      <div class="var-addr" title="${esc(d.addr)}">${esc(d.addr)}</div>
+      <div class="var-sub">Proj ${compact(d.proj)} → Act ${compact(d.actual)}</div>
+      <span class="var-badge ${cls}">${sign}${money(diff)}</span>
+    </div>`;
+  }).join('');
+}
+$('var-list').onclick=e=>{
+  const r=e.target.closest('.var-row[data-deal]');
+  if(r)openDealDetail(r.dataset.deal);
+};
+
+/* US State Tile Map with 5-Step Profit Choropleth Heat Intensity */
+const US_GRID=[
+  ['AK','','','','','','','','','','ME'],
+  ['','','','','','','','','','VT','NH'],
+  ['WA','ID','MT','ND','MN','IL','WI','MI','NY','RI','MA'],
+  ['OR','NV','WY','SD','IA','IN','OH','PA','NJ','CT',''],
+  ['CA','UT','CO','NE','MO','KY','WV','VA','MD','DE',''],
+  ['','AZ','NM','KS','AR','TN','NC','SC','DC','',''],
+  ['','','','OK','LA','MS','AL','GA','','',''],
+  ['HI','','','TX','','','','','FL','','']
+];
+function renderUSMap(){
+  const r=rows('state');
+  const counts={}, profits={};
+  r.forEach(d=>{
+    if(!d.state)return;
+    counts[d.state]=(counts[d.state]||0)+1;
+    profits[d.state]=(profits[d.state]||0)+(d.profit||0);
+  });
+  const maxProfit=Math.max(1, ...Object.values(profits));
+  $('us-map').innerHTML=US_GRID.flat().map(st=>{
+    if(!st)return '<div class="st-blank"></div>';
+    const n=counts[st]||0;
+    const p=profits[st]||0;
+    const sel=F.state===st;
+    let heatCls='';
+    if(n>0){
+      const ratio=p/maxProfit;
+      if(ratio>=0.75)heatCls='has heat-5';
+      else if(ratio>=0.45)heatCls='has heat-4';
+      else if(ratio>=0.20)heatCls='has heat-3';
+      else if(p>0)heatCls='has heat-2';
+      else heatCls='has heat-1';
+    }
+    const tipText=`<b>${st}</b><br>${n} deal${n===1?'':'s'}<br>Total Profit: ${money(p)}`;
+    return `<button type="button" class="st-tile ${heatCls}" ${n?`data-st="${st}"`:'disabled'} aria-pressed="${sel}" data-tip="${esc(tipText)}">${st}</button>`;
+  }).join('');
+}
+$('us-map').onclick=e=>{
+  const t=e.target.closest('.st-tile[data-st]');
+  if(!t)return;
+  activePreset='';
+  const st=t.dataset.st;
+  F.state=F.state===st?'':st;
+  $('f-state').value=F.state;
+  render();
+};
+
+/* Breakdown Bar Charts */
+function bars(id,dim,order,filterKey,opts={}){
+  const r=rows(filterKey);
+  let keys=order||[...new Set(r.map(d=>d[dim]))];
+  const stats=keys.map(k=>{
+    const m=r.filter(d=>d[dim]===k);
+    const c=m.filter(d=>d.g==='Closed'),a=m.filter(d=>d.g==='Active'),x=m.filter(d=>d.g==='Dead');
+    return {
+      k,m,
+      c:metric==='profit'?sum(c,d=>d.profit):c.length,
+      a:metric==='profit'?sum(a,d=>d.proj):a.length,
+      x:metric==='profit'?0:x.length,
+      n:m.length,nc:c.length,na:a.length,nx:x.length
+    };
+  });
+  let list=stats.filter(s=>s.n>0);
+  if(!order)list.sort((p,q)=>(q.c+q.a+q.x)-(p.c+p.a+p.x)||q.n-p.n);
+  if(opts.top&&list.length>opts.top)list=list.slice(0,opts.top);
+  if(!list.length){$(id).innerHTML='<div class="empty">No deals match.</div>';return}
+  const max=Math.max(1,...list.map(s=>s.c+s.a+s.x));
+  $(id).innerHTML=list.map(s=>{
+    const tot=s.c+s.a+s.x; const w=v=>(v/max*100).toFixed(2)+'%';
+    const lab=metric==='profit'?compact(tot):tot;
+    const tt=`<b>${esc(s.k)}</b><br>Close rate: ${(s.nc+s.nx)?Math.round(s.nc/(s.nc+s.nx)*100)+'%':'n/a'} (${s.nc} closed, ${s.nx} dead)<br>Closed: ${s.nc}${metric==='profit'?' · '+money(s.c):''}<br>Active: ${s.na}${metric==='profit'?' · '+money(s.a):''}<br>Dead: ${s.nx}`;
+    const sel=F[filterKey]===s.k;
+    return `<button type="button" class="brow" data-k="${esc(s.k)}" aria-pressed="${sel}" data-tip="${esc(tt)}">
+      <span class="nm" title="${esc(s.k)}">${esc(s.k)}</span>
+      <span class="tr">
+        ${s.c?`<span style="width:${w(s.c)};background:var(--closed)"></span>`:''}
+        ${s.a?`<span style="width:${w(s.a)};background:var(--active)"></span>`:''}
+        ${s.x?`<span style="width:${w(s.x)};background:var(--dead)"></span>`:''}
+      </span>
+      <span class="vl">${lab}</span>
+    </button>`;
+  }).join('');
+  $(id).onclick=e=>{
+    const b=e.target.closest('.brow');if(!b)return;const k=b.dataset.k;
+    activePreset='';
+    F[filterKey]=F[filterKey]===k?'':k;
+    if(filterKey==='state')$('f-state').value=F.state;
+    if(filterKey==='type')$('f-type').value=F.type;
+    if(filterKey==='partner')$('f-partner').value=F.partner;
+    render();
+  };
+}
+
+function stageBars(){
+  const r=rows('status');
+  const stats=STAGES.map(s=>{const m=r.filter(d=>d.status===s);return{k:s,n:m.length,p:sum(m,d=>d.profit)}});
+  const un=r.filter(d=>d.g==='Unassigned');
+  if(un.length)stats.push({k:'No status',n:un.length,p:sum(un,d=>d.proj),un:true});
+  const max=Math.max(1,...stats.map(s=>s.n));
+  $('b-stage').innerHTML=stats.map(s=>{
+    const g=s.k==='Closed'?'Closed':s.k==='Dead'||s.un?'Dead':'Active';
+    const tt=`<b>${esc(s.k)}</b><br>${s.n} deals${s.p?'<br>'+money(s.p)+(g==='Closed'?' actual':' projected'):''}`;
+    const sel=F.status===s.k;
+    return `<button type="button" class="brow" ${s.un?'disabled style="cursor:default"':''} data-k="${esc(s.k)}" aria-pressed="${sel}" data-tip="${esc(tt)}">
+      <span class="nm">${esc(s.k)}</span>
+      <span class="tr"><span style="width:${(s.n/max*100).toFixed(2)}%;background:${COL[g]};${s.n?'':'display:none'}"></span></span>
+      <span class="vl">${s.n}${g!=='Dead'&&s.p?' · '+compact(s.p):''}</span>
+    </button>`;
+  }).join('');
+  $('b-stage').onclick=e=>{
+    const b=e.target.closest('.brow');if(!b||b.disabled)return;const k=b.dataset.k;
+    activePreset='';
+    F.status=F.status===k?'':k;
+    if(F.status)F.group='All';
+    render();
+  };
+}
+
+function timing(){
+  const a=rows().filter(d=>d.g==='Active');
+  const g=f=>{const x=a.filter(f);return[sum(x,d=>d.proj),x.length]};
+  const items=[
+    ['Next 30 days',g(d=>d.left!==null&&d.left>=0&&d.left<=30),'Settlement due within 30 days'],
+    ['After 30 days',g(d=>d.left!==null&&d.left>30),'Scheduled beyond 30 days'],
+    ['Date passed or missing',g(d=>d.left===null||d.left<0),'Needs date update or stage review']
+  ];
+  $('pt').innerHTML=items.map(([l,[v,n],h])=>`<div class="it"><span>${l}<small>${h}</small></span><span style="text-align:right"><b>${money(v)}</b><small>${n} deals</small></span></div>`).join('');
+}
+
+/* Partner Analytics & Scorecard (Full + Snapshot) */
+function partnerTable(){
+  const r=rows('partner');const ks=[...new Set(r.map(d=>d.partner))];
+  const L=ks.map(k=>{
+    const x=r.filter(d=>d.partner===k),c=x.filter(d=>d.g==='Closed'),z=x.filter(d=>d.g==='Dead'),a=x.filter(d=>d.g==='Active');
+    const dt=c.filter(d=>d.dtc!==null);
+    const cp=sum(c,d=>d.actual!=null?d.actual:(d.proj||0)), ap=sum(a,d=>d.proj);
+    return {
+      k,n:x.length,c:c.length,x:z.length,a:a.length,
+      rate:(c.length+z.length)?c.length/(c.length+z.length):null,
+      cp, ap, tot:cp+ap,
+      avgClose:c.length?cp/c.length:null,
+      days:dt.length?sum(dt,d=>d.dtc)/dt.length:null
+    };
+  }).sort((p,q)=>q.tot-p.tot || q.n-p.n);
+
+  const head='<thead><tr><th>Partner</th><th>Deals</th><th>Closed</th><th>Dead</th><th>Win %</th><th>Closed Profit</th><th>Avg/Close</th><th>Active Proj.</th><th>Avg Days</th></tr></thead>';
+  const rowHtml=s=>`<tr data-k="${esc(s.k)}" tabindex="0" aria-pressed="${F.partner===s.k}"><td title="${esc(s.k)}">${esc(s.k)}</td><td>${s.n}</td><td>${s.c}</td><td>${s.x}</td><td>${s.rate===null?'–':Math.round(s.rate*100)+'%'}</td><td>${s.cp?money(s.cp):'–'}</td><td>${s.avgClose?compact(s.avgClose):'–'}</td><td>${s.ap?money(s.ap):'–'}</td><td>${s.days===null?'–':Math.round(s.days)}</td></tr>`;
+
+  $('ptb').innerHTML=head+'<tbody>'+L.map(rowHtml).join('')+'</tbody>';
+  $('ptb-mini').innerHTML=head+'<tbody>'+L.slice(0,5).map(rowHtml).join('')+'</tbody>';
+  $('partner-count-lbl').textContent=`${L.length} partners active in filtered view`;
+
+  const topP=L.filter(x=>x.k!=='No partner')[0];
+  const jvDeals=r.filter(d=>d.partner!=='No partner');
+  const directDeals=r.filter(d=>d.partner==='No partner');
+  const jvShare=r.length?Math.round((jvDeals.length/r.length)*100):0;
+  $('partner-insights').innerHTML=[
+    ['Top Performing Partner', [topP?topP.k:'None', topP?money(topP.tot)+' total profit':'—'], 'Highest combined closed & projected profit'],
+    ['JV / Partner Deal Share', [jvShare+'% of deals', jvDeals.length+' partner vs '+directDeals.length+' direct'], 'Proportion of pipeline sourced or co-closed with partners'],
+    ['Partner-Sourced Profit', [money(sum(jvDeals,d=>d.profit)), 'vs '+money(sum(directDeals,d=>d.profit))+' direct'], 'Recognized closed + active projected profit']
+  ].map(([l,[v,sub],h])=>`<div class="it"><span>${l}<small>${h}</small></span><span style="text-align:right"><b>${esc(v)}</b><small>${esc(sub)}</small></span></div>`).join('');
+}
+[$('ptb'), $('ptb-mini')].forEach(el=>{
+  el.onclick=e=>{const r=e.target.closest('tr[data-k]');if(!r)return;activePreset='';F.partner=F.partner===r.dataset.k?'':r.dataset.k;$('f-partner').value=F.partner;render()};
+  el.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr[data-k]'))e.target.click()};
+});
+
+/* Interactive Kanban Pipeline Board */
+let draggedAddr=null;
+function renderKanban(){
+  const r=rows('status');
+  const stageColors={
+    'Lead':'#64748b',
+    'Contracted':'#0ea5e9',
+    'Marketing':'#8b5cf6',
+    'Escrow':'#f59e0b',
+    'Closing Scheduled':'#f97316',
+    'Closed':'#10b981'
+  };
+  let totalBoardDeals=0, totalBoardVal=0;
+
+  $('kanban-board').innerHTML=KANBAN_STAGES.map(st=>{
+    const cards=r.filter(d=>d.status===st).sort((a,b)=>(a.left??999)-(b.left??999));
+    const colVal=sum(cards,d=>st==='Closed'?(d.actual!=null?d.actual:(d.proj||0)):(d.proj||0));
+    totalBoardDeals+=cards.length;
+    totalBoardVal+=colVal;
+
+    const cardsHtml=cards.length?cards.map(d=>{
+      const val=st==='Closed'?(d.actual!=null?d.actual:(d.proj||0)):(d.proj||0);
+      let urgencyTag='';
+      if(st!=='Closed' && d.left!==null){
+        if(d.left<0)urgencyTag=`<span class="kb-tag od">Overdue ${-d.left}d</span>`;
+        else if(d.left<=7)urgencyTag=`<span class="kb-tag soon">Due ${d.left}d</span>`;
+      }
+      return `<div class="kb-card" draggable="true" data-deal="${esc(d.addr)}">
+        <div class="kb-card-addr">${esc(d.addr)}</div>
+        <div class="kb-card-meta">
+          ${d.state?`<span class="kb-tag">${esc(d.state)}</span>`:''}
+          ${urgencyTag}
+          ${d.partner!=='No partner'?`<span class="kb-tag" title="${esc(d.partner)}">${esc(d.partner)}</span>`:''}
+          ${d.type!=='Unspecified'?`<span class="kb-tag">${esc(d.type)}</span>`:''}
+        </div>
+        <div class="kb-card-foot">
+          <span class="kb-profit ${st==='Closed'?'':'proj'}">${val?money(val):'—'}</span>
+          <span class="kb-date">${d.sd?fmtDate(d.sd):'No date'}</span>
+        </div>
+      </div>`;
+    }).join(''):`<div class="empty" style="font-size:12px;padding:24px 8px">Drop deals here</div>`;
+
+    return `<div class="kb-col" data-stage="${st}">
+      <div class="kb-head">
+        <div class="kb-head-top">
+          <span class="kb-title"><i class="kb-dot" style="background:${stageColors[st]}"></i>${st}</span>
+          <span class="kb-cnt">${cards.length}</span>
+        </div>
+        <div class="kb-sum">${money(colVal)}</div>
+      </div>
+      <div class="kb-cards">${cardsHtml}</div>
+    </div>`;
+  }).join('');
+
+  $('kanban-summary').textContent=`${totalBoardDeals} deals across 6 stages · ${money(totalBoardVal)} total value`;
+
+  const board=$('kanban-board');
+  board.querySelectorAll('.kb-card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{
+      draggedAddr=card.dataset.deal;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+      e.dataTransfer.setData('text/plain',draggedAddr);
+    });
+    card.addEventListener('dragend',()=>{
+      card.classList.remove('dragging');
+      board.querySelectorAll('.kb-col').forEach(c=>c.classList.remove('drag-over'));
+    });
+    card.addEventListener('click',()=>openDealDetail(card.dataset.deal));
+  });
+
+  board.querySelectorAll('.kb-col').forEach(col=>{
+    col.addEventListener('dragover',e=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect='move';
+      col.classList.add('drag-over');
+    });
+    col.addEventListener('dragleave',e=>{
+      if(!col.contains(e.relatedTarget))col.classList.remove('drag-over');
+    });
+    col.addEventListener('drop',e=>{
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      const addr=e.dataTransfer.getData('text/plain')||draggedAddr;
+      const newStage=col.dataset.stage;
+      if(addr && newStage)updateDealStage(addr,newStage);
+    });
+  });
+}
+
+function updateDealStage(addr,newStage){
+  const d=DEALS.find(x=>x.addr===addr);
+  if(!d || d.status===newStage)return;
+  const patch={status:newStage};
+  if(newStage==='Closed' && d.actual==null && d.proj!=null){
+    patch.actual=d.proj;
+  }
+  applyDealPatch(addr,patch,`Moved to ${newStage}`+(patch.actual!=null?' (Actual profit auto-filled)':''));
+}
+
+function applyDealPatch(addr,patch,msg){
+  const key=nAddr(addr);
+  const manIdx=MANUAL.findIndex(x=>nAddr(x.addr)===key);
+  if(manIdx>=0){
+    Object.assign(MANUAL[manIdx],patch);
+    saveOverlay();
+  }else{
+    const existing=DEALS.find(x=>x.addr===addr);
+    const baseRec=EDITS[key]||{
+      status:existing.status,
+      state:existing.state,
+      contract:existing.contract,
+      settle:existing.settle,
+      amount:existing.amount,
+      assigned:existing.assigned,
+      proj:existing.proj,
+      actual:existing.actual,
+      type:existing.type==='Unspecified'?null:existing.type,
+      partner:existing.partner==='No partner'?null:existing.partner
+    };
+    EDITS[key]=Object.assign({},baseRec,patch);
+    saveOverlay();
+  }
+  rebuild();
+  if(msg)toast(msg);
+}
+
+/* Main Deals Table with Dynamic Sticky Totals Footer & Inline Quick-Action Row Menus */
+const COLS=[['addr','Address'],['state','State'],['status','Stage'],['type','Deal type'],['partner','Partner'],['sd','Settlement'],['left','Days left','r'],
+  ['amount','Contract','r'],['assigned','Assigned','r'],['proj','Projected','r'],['actual','Actual','r']];
+
+let currentFilteredDeals=[];
+function table(){
+  const r=rows().slice();
+  const {k,dir}=sort;
+  const g=d=>{const v=d[k];return v instanceof Date?v.getTime():v};
+  r.sort((a,b)=>{
+    const x=g(a),y=g(b);
+    if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;
+    return (typeof x==='string'?x.localeCompare(y):x-y)*dir;
+  });
+  currentFilteredDeals=r;
+
+  $('tbl').querySelector('thead').innerHTML='<tr>'+COLS.map(([c,l,cls])=>`<th data-k="${c}" class="${cls||''}" tabindex="0" ${c===k?`aria-sort="${dir>0?'ascending':'descending'}" data-arrow="${dir>0?'▲':'▼'}"`:''}>${l}</th>`).join('')+'<th style="cursor:default"></th></tr>';
+  const pill=d=>{
+    const c=d.g==='Closed'?'<b style="background:var(--good)"></b>':d.g==='Active'?'<b style="background:var(--active)"></b>':'<b style="background:var(--dead)"></b>';
+    return `<span class="pill ${d.g==='Dead'?'sq':''}">${c}${esc(d.status||'No status')}</span>`;
+  };
+  const m=v=>v==null?'<span style="color:var(--muted)">–</span>':money(v);
+  $('tbl').querySelector('tbody').innerHTML=r.map(d=>`<tr data-deal="${esc(d.addr)}" tabindex="0" aria-label="Open details for ${esc(d.addr)}">
+    <td class="addr" title="${esc(d.addr)}">${esc(d.addr)}</td>
+    <td>${d.state||''}</td>
+    <td>${pill(d)}${d.edited?'<span class="tag-edit">Edited</span>':''}${d.manual?'<span class="low">Local</span><button type="button" class="rm" data-a="'+esc(d.addr)+'">Remove</button>':''}</td>
+    <td>${esc(d.type)}</td>
+    <td>${esc(d.partner==='No partner'?'':d.partner)}</td>
+    <td>${d.sd?d.sd.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'<span style="color:var(--muted)">–</span>'}</td>
+    <td class="r ${d.overdue?'late-t':''}" style="font-family:var(--mono)">${(d.g==='Active'||d.g==='Unassigned')&&d.left!==null?(d.left<0?'! '+(-d.left)+' late':d.left):''}</td>
+    <td class="r" style="font-family:var(--mono)">${m(d.amount)}</td>
+    <td class="r" style="font-family:var(--mono)">${m(d.assigned)}</td>
+    <td class="r" style="font-family:var(--mono)">${m(d.proj)}${d.g==='Active'&&d.proj>0&&d.proj<LOW?'<span class="low" title="Projected profit under $3,000">Low margin</span>':''}</td>
+    <td class="r" style="font-family:var(--mono)">${m(d.actual)}</td>
+    <td class="row-act-cell"><button type="button" class="row-act-btn" data-act-deal="${esc(d.addr)}" aria-label="Quick actions" title="Quick actions">•••</button></td>
+  </tr>`).join('');
+
+  /* Dynamic Totals Row */
+  const totAmt=sum(r,d=>d.amount), totAss=sum(r,d=>d.assigned), totProj=sum(r,d=>d.proj), totAct=sum(r,d=>d.actual);
+  $('tbl').querySelector('tfoot').innerHTML=`<tr>
+    <td colspan="7">Filtered Totals (${r.length} deals)</td>
+    <td class="r" style="font-family:var(--mono)">${money(totAmt)}</td>
+    <td class="r" style="font-family:var(--mono)">${money(totAss)}</td>
+    <td class="r" style="font-family:var(--mono)">${money(totProj)}</td>
+    <td class="r" style="font-family:var(--mono)">${money(totAct)}</td>
+    <td></td>
+  </tr>`;
+
+  $('tcount').textContent=`Showing ${r.length} of ${DEALS.length} deals`;
+}
+
+const th=$('tbl');
+th.onclick=e=>{const h=e.target.closest('th[data-k]');if(!h)return;const k=h.dataset.k;sort=sort.k===k?{k,dir:-sort.dir}:{k,dir:1};table()};
+th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const h=e.target.closest('th[data-k]');if(h){e.preventDefault();h.click()}}};
+
+/* Inline Quick-Action Popover Menu */
+const rowMenu=$('row-menu');
+let menuDealAddr=null;
+function closeRowMenu(){
+  rowMenu.classList.remove('on');
+  document.querySelectorAll('.row-act-btn.open').forEach(b=>b.classList.remove('open'));
+  menuDealAddr=null;
+}
+function openRowMenu(btn,addr){
+  const d=DEALS.find(x=>x.addr===addr);
+  if(!d)return;
+  if(menuDealAddr===addr && rowMenu.classList.contains('on')){closeRowMenu();return}
+  closeRowMenu();
+  menuDealAddr=addr;
+  btn.classList.add('open');
+
+  const stIdx=KANBAN_STAGES.indexOf(d.status);
+  const nextStage=(stIdx>=0 && stIdx<KANBAN_STAGES.length-1)?KANBAN_STAGES[stIdx+1]:(d.status==='Closed'?null:'Contracted');
+  const canClose=d.status!=='Closed';
+
+  rowMenu.innerHTML=`
+    <button type="button" data-qact="close" ${canClose?'':'disabled'}><span>✓ Mark Closed</span><span class="rm-sub">auto-profit</span></button>
+    <button type="button" data-qact="advance" ${nextStage?'':'disabled'}><span>→ Advance Stage</span><span class="rm-sub">${nextStage||'Max'}</span></button>
+    <button type="button" data-qact="bump7"><span>+7d Bump Settlement</span><span class="rm-sub">${d.sd?fmtDate(new Date(d.sd.getTime()+7*864e5)):'Today+7d'}</span></button>
+    <hr>
+    <button type="button" data-qact="duplicate"><span>⧉ Duplicate Deal</span><span class="rm-sub">local copy</span></button>
+  `;
+  rowMenu.classList.add('on');
+  const rect=btn.getBoundingClientRect();
+  const left=Math.max(10, Math.min(rect.right - rowMenu.offsetWidth, innerWidth - rowMenu.offsetWidth - 12));
+  const top=(rect.bottom + rowMenu.offsetHeight + 8 > innerHeight)?(rect.top - rowMenu.offsetHeight - 4):(rect.bottom + 4);
+  rowMenu.style.left=left+'px';
+  rowMenu.style.top=top+'px';
+}
+
+rowMenu.onclick=e=>{
+  const b=e.target.closest('button[data-qact]');
+  if(!b || !menuDealAddr)return;
+  const addr=menuDealAddr;
+  const act=b.dataset.qact;
+  const d=DEALS.find(x=>x.addr===addr);
+  closeRowMenu();
+  if(!d)return;
+
+  if(act==='close'){
+    updateDealStage(addr,'Closed');
+  }else if(act==='advance'){
+    const stIdx=KANBAN_STAGES.indexOf(d.status);
+    const next=(stIdx>=0 && stIdx<KANBAN_STAGES.length-1)?KANBAN_STAGES[stIdx+1]:'Contracted';
+    updateDealStage(addr,next);
+  }else if(act==='bump7'){
+    const baseDate=d.sd?new Date(d.sd.getTime()):new Date(TODAY.getTime());
+    baseDate.setDate(baseDate.getDate()+7);
+    const newIso=baseDate.toISOString().slice(0,10);
+    applyDealPatch(addr,{settle:newIso},`Settlement bumped +7 days to ${newIso}`);
+  }else if(act==='duplicate'){
+    const copyAddr=d.addr+' (Copy)';
+    MANUAL.push({
+      addr:copyAddr,
+      state:d.state||null,
+      contract:d.contract||null,
+      settle:d.settle||null,
+      amount:d.amount,
+      assigned:d.assigned,
+      proj:d.proj,
+      actual:null,
+      status:d.status==='Closed'?'Lead':(d.status||'Lead'),
+      type:d.type==='Unspecified'?null:d.type,
+      partner:d.partner==='No partner'?null:d.partner
+    });
+    saveOverlay();
+    rebuild();
+    toast('Duplicated deal locally');
+    openDealDetail(copyAddr);
+  }
+};
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#row-menu') && !e.target.closest('.row-act-btn'))closeRowMenu();
+});
+
+/* Smart Auto-Calculations in Add & Edit Modals */
+function wireSmartCalcs(prefix){
+  const amtEl=$(prefix+'-amount');
+  const assEl=$(prefix+'-assigned');
+  const projEl=$(prefix+'-proj');
+  const actEl=$(prefix+'-actual');
+  const stEl=$(prefix+'-status');
+  const projHint=$(prefix+'-proj-hint');
+  const actHint=$(prefix+'-act-hint');
+
+  let projManuallyTouched=false;
+  projEl.addEventListener('input',()=>{
+    projManuallyTouched=true;
+    projHint.hidden=true;
+  });
+
+  const recalcSpread=()=>{
+    const a=parseFloat(amtEl.value), b=parseFloat(assEl.value);
+    if(!isNaN(a) && !isNaN(b) && b>0 && (!projManuallyTouched || projEl.value==='')){
+      const spread=Math.round((b-a)*100)/100;
+      projEl.value=spread;
+      projHint.hidden=false;
+      if(stEl.value==='Closed' && actEl.value===''){
+        actEl.value=spread;
+        actHint.hidden=false;
+      }
+    }
+  };
+  amtEl.addEventListener('input',recalcSpread);
+  assEl.addEventListener('input',recalcSpread);
+
+  stEl.addEventListener('change',()=>{
+    if(stEl.value==='Closed' && actEl.value==='' && projEl.value!==''){
+      actEl.value=projEl.value;
+      actHint.hidden=false;
+    }
+  });
+  actEl.addEventListener('input',()=>{actHint.hidden=true});
+
+  return ()=>{
+    projManuallyTouched=false;
+    projHint.hidden=true;
+    actHint.hidden=true;
+  };
+}
+const resetAddCalcs=wireSmartCalcs('a');
+const resetEditCalcs=wireSmartCalcs('e');
+
+/* Deal Detail Modal + Inline Edit + Arrow Key Navigation */
+const SEL=['Lead','Contracted','Marketing','Escrow','Closing Scheduled','Closed','Dead'];
+$('a-status').innerHTML=SEL.map(s=>`<option>${s}</option>`).join('');
+$('e-status').innerHTML=SEL.map(s=>`<option>${s}</option>`).join('');
+
+let activeDetailAddr=null;
+function openDealDetail(addr){
+  const list=currentFilteredDeals.length?currentFilteredDeals:DEALS;
+  const idx=list.findIndex(x=>x.addr===addr);
+  const d=idx>=0?list[idx]:DEALS.find(x=>x.addr===addr);
+  if(!d)return;
+  activeDetailAddr=d.addr;
+
+  $('detail-view').hidden=false;
+  $('detail-edit-form').hidden=true;
+
+  $('detail-title').textContent=d.addr;
+  $('detail-sub').textContent=[d.state,d.type,d.partner!=='No partner'?d.partner:null].filter(Boolean).join(' · ');
+  $('detail-stage').textContent=d.status||'No status';
+  $('detail-reset-edit').hidden=!d.edited;
+
+  $('detail-prev').disabled=idx<=0;
+  $('detail-next').disabled=idx<0||idx>=list.length-1;
+
+  const spread=(d.amount!=null&&d.assigned!=null)?money(d.assigned-d.amount):'—';
+  const fields=[
+    ['Pipeline Group',d.g],
+    ['Gross Spread (Assigned - Contract)',spread],
+    ['Settlement Date',d.sd?d.sd.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Not set'],
+    ['Contract Date',d.cd?d.cd.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Not set'],
+    ['Days to Settlement',d.left===null?'Not available':(d.left<0?Math.abs(d.left)+' days overdue':d.left+' days remaining')],
+    ['Cycle Time (Contract to Settle)',d.dtc==null?'—':d.dtc+' days'],
+    ['Contract Amount',d.amount==null?'—':money(d.amount)],
+    ['Assigned Price',d.assigned==null?'—':money(d.assigned)],
+    ['Projected Profit',d.proj==null?'—':money(d.proj)],
+    ['Actual Profit',d.actual==null?'—':money(d.actual)],
+    ['Dashboard Recognized Profit',money(d.profit)],
+    ['Record Status',d.edited?'Edited locally in browser':(d.manual?'Added locally in browser':'Nationwide TC Workbook')]
+  ];
+  $('detail-grid').innerHTML=fields.map(([k,v])=>`<div class="detail-cell"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');
+  $('detailov').classList.add('on');
+}
+
+function stepDetail(dir){
+  const list=currentFilteredDeals.length?currentFilteredDeals:DEALS;
+  const idx=list.findIndex(x=>x.addr===activeDetailAddr);
+  if(idx>=0 && list[idx+dir])openDealDetail(list[idx+dir].addr);
+}
+$('detail-prev').onclick=()=>stepDetail(-1);
+$('detail-next').onclick=()=>stepDetail(1);
+
+$('detail-edit-btn').onclick=()=>{
+  const d=DEALS.find(x=>x.addr===activeDetailAddr);
+  if(!d)return;
+  resetEditCalcs();
+  $('dl-type').innerHTML=uniq('type').filter(x=>x!=='Unspecified').map(v=>`<option value="${esc(v)}">`).join('');
+  $('dl-partner').innerHTML=uniq('partner').filter(x=>x!=='No partner').map(v=>`<option value="${esc(v)}">`).join('');
+  $('e-status').value=SEL.includes(d.status)?d.status:'Lead';
+  $('e-state').value=d.state||'';
+  $('e-contract').value=d.contract||'';
+  $('e-settle').value=d.settle||'';
+  $('e-amount').value=d.amount!=null?d.amount:'';
+  $('e-assigned').value=d.assigned!=null?d.assigned:'';
+  $('e-proj').value=d.proj!=null?d.proj:'';
+  $('e-actual').value=d.actual!=null?d.actual:'';
+  $('e-type').value=d.type==='Unspecified'?'':d.type;
+  $('e-partner').value=d.partner==='No partner'?'':d.partner;
+  $('e-err').textContent='';
+  $('detail-view').hidden=true;
+  $('detail-edit-form').hidden=false;
+};
+$('e-cancel').onclick=()=>{
+  $('detail-view').hidden=false;
+  $('detail-edit-form').hidden=true;
+};
+$('detail-edit-form').onsubmit=e=>{
+  e.preventDefault();
+  const st=$('e-state').value.trim().toUpperCase();
+  if(st&&!/^[A-Z]{2}$/.test(st)){$('e-err').textContent='Use a two-letter state code.';return}
+  const c=$('e-contract').value,s=$('e-settle').value;
+  if(c&&s&&s<c){$('e-err').textContent='Settlement date cannot precede contract date.';return}
+  applyDealPatch(activeDetailAddr,{
+    status:$('e-status').value,
+    state:st||null,
+    contract:c||null,
+    settle:s||null,
+    amount:nv($('e-amount').value),
+    assigned:nv($('e-assigned').value),
+    proj:nv($('e-proj').value),
+    actual:nv($('e-actual').value),
+    type:sv($('e-type').value),
+    partner:sv($('e-partner').value)
+  },'Deal updated locally');
+  openDealDetail(activeDetailAddr);
+};
+$('detail-reset-edit').onclick=()=>{
+  const key=nAddr(activeDetailAddr);
+  delete EDITS[key];
+  saveOverlay();
+  rebuild();
+  openDealDetail(activeDetailAddr);
+  toast('Reverted to workbook values');
+};
+
+$('tbl').addEventListener('click',e=>{
+  if(e.target.closest('.rm'))return;
+  const actBtn=e.target.closest('.row-act-btn[data-act-deal]');
+  if(actBtn){
+    e.stopPropagation();
+    openRowMenu(actBtn,actBtn.dataset.actDeal);
+    return;
+  }
+  const tr=e.target.closest('tr[data-deal]');
+  if(tr)openDealDetail(tr.dataset.deal);
+});
+$('tbl').addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-deal]')){e.preventDefault();openDealDetail(e.target.dataset.deal)}
+});
+$('detail-close').onclick=()=>$('detailov').classList.remove('on');
+$('detailov').onclick=e=>{if(e.target===$('detailov'))$('detailov').classList.remove('on')};
+
+/* Local Overrides Sync & Backup Manager Drawer */
+function renderOverridesDrawer(){
+  const body=$('drawer-body');
+  const base=FILEDEALS||BASE;
+  const editKeys=Object.keys(EDITS);
+  const items=[];
+
+  MANUAL.forEach(m=>{
+    items.push({
+      kind:'Added',
+      addr:m.addr,
+      key:nAddr(m.addr),
+      diffs:[`Stage: ${m.status||'Lead'}`, m.settle?`Settle: ${m.settle}`:null, m.proj!=null?`Proj: ${money(m.proj)}`:null].filter(Boolean)
+    });
+  });
+
+  editKeys.forEach(k=>{
+    const ov=EDITS[k];
+    const orig=base.find(b=>nAddr(b.addr)===k);
+    if(!orig)return;
+    const diffs=[];
+    if(ov.status!==orig.status)diffs.push(`Stage: ${orig.status||'None'} → ${ov.status}`);
+    if(ov.settle!==orig.settle)diffs.push(`Settle: ${orig.settle||'None'} → ${ov.settle||'None'}`);
+    if(ov.proj!==orig.proj)diffs.push(`Proj: ${orig.proj!=null?compact(orig.proj):'–'} → ${ov.proj!=null?compact(ov.proj):'–'}`);
+    if(ov.actual!==orig.actual)diffs.push(`Actual: ${orig.actual!=null?compact(orig.actual):'–'} → ${ov.actual!=null?compact(ov.actual):'–'}`);
+    if(ov.amount!==orig.amount)diffs.push(`Contract: ${ov.amount!=null?compact(ov.amount):'–'}`);
+    if(ov.assigned!==orig.assigned)diffs.push(`Assigned: ${ov.assigned!=null?compact(ov.assigned):'–'}`);
+    if(!diffs.length)diffs.push('Modified fields saved locally');
+    items.push({kind:'Edited', addr:orig.addr, key:k, diffs});
+  });
+
+  if(!items.length){
+    body.innerHTML='<div class="empty" style="padding:40px 16px"><b>All synced!</b><br><br>No local edits or manual property additions exist in this browser.</div>';
+    return;
+  }
+
+  body.innerHTML=items.map(it=>`<div class="ov-item">
+    <div class="ov-item-top">
+      <div>
+        <span class="${it.kind==='Added'?'low':'tag-edit'}" style="margin-left:0;margin-right:6px">${it.kind}</span>
+        <span class="ov-item-addr">${esc(it.addr)}</span>
+      </div>
+      <button type="button" class="btn danger" style="padding:3px 8px;font-size:11px" data-rev-kind="${it.kind}" data-rev-key="${esc(it.key)}">Revert</button>
+    </div>
+    <div class="ov-diffs">${it.diffs.map(df=>`<span class="ov-diff-chip">${esc(df)}</span>`).join('')}</div>
+  </div>`).join('');
+}
+
+$('syncbtn').onclick=()=>{renderOverridesDrawer();$('drawer-ov').classList.add('on')};
+$('drawer-close').onclick=()=>$('drawer-ov').classList.remove('on');
+$('drawer-ov').onclick=e=>{if(e.target===$('drawer-ov'))$('drawer-ov').classList.remove('on')};
+
+$('drawer-body').onclick=e=>{
+  const b=e.target.closest('button[data-rev-key]');
+  if(!b)return;
+  const k=b.dataset.revKey;
+  if(b.dataset.revKind==='Added'){
+    MANUAL=MANUAL.filter(x=>nAddr(x.addr)!==k);
+    saveOverlay();
+  }else{
+    delete EDITS[k];
+    saveOverlay();
+  }
+  rebuild();
+  renderOverridesDrawer();
+  toast('Override reverted');
+};
+
+$('export-overrides-json').onclick=()=>{
+  const payload={exportedAt:new Date().toISOString(),manualAdditions:MANUAL,inlineEdits:EDITS};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='byrd-co-local-overrides-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast('Local overrides exported (JSON)');
+};
+
+$('export-overrides-csv').onclick=()=>{
+  const modDeals=DEALS.filter(d=>d.manual||d.edited);
+  if(!modDeals.length){toast('No local overrides to export');return}
+  const keys=[['addr','Address'],['state','State'],['status','Status'],['type','Deal Type'],['partner','JV / Referral Partner'],['contract','Contract Date'],['settle','Settlement Date'],['amount','Contract Amount'],['assigned','Assigned Price'],['proj','Projected Profit'],['actual','Actual Profit']];
+  const quote=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const data=[['Override Type',...keys.map(x=>x[1])].map(quote).join(',')];
+  modDeals.forEach(d=>data.push([d.manual?'Added':'Edited',...keys.map(([k])=>d[k])].map(quote).join(',')));
+  const blob=new Blob(['\ufeff'+data.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='byrd-co-local-overrides-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast('Local overrides exported (CSV)');
+};
+
+let clearConfirmArmed=false, clearConfirmTimer=null;
+$('clear-all-overrides').onclick=()=>{
+  const total=MANUAL.length+Object.keys(EDITS).length;
+  if(!total){toast('No overrides to clear');return}
+  if(!clearConfirmArmed){
+    clearConfirmArmed=true;
+    $('clear-all-overrides').textContent='Click again to confirm clear';
+    clearConfirmTimer=setTimeout(()=>{
+      clearConfirmArmed=false;
+      $('clear-all-overrides').textContent='Clear All Overrides';
+    },3500);
+    return;
+  }
+  clearTimeout(clearConfirmTimer);
+  clearConfirmArmed=false;
+  $('clear-all-overrides').textContent='Clear All Overrides';
+  MANUAL=[];EDITS={};
+  saveOverlay();
+  rebuild();
+  renderOverridesDrawer();
+  toast('All local overrides cleared');
+};
+
+/* Global Keyboard Shortcuts */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    $('ov').classList.remove('on');
+    $('detailov').classList.remove('on');
+    $('drawer-ov').classList.remove('on');
+    closeRowMenu();
+    return;
+  }
+  if($('detailov').classList.contains('on') && $('detail-edit-form').hidden){
+    if(e.key==='ArrowLeft')stepDetail(-1);
+    if(e.key==='ArrowRight')stepDetail(1);
+    return;
+  }
+  if(!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)){
+    if(e.key==='/'){
+      e.preventDefault();
+      $('f-q').focus();
+    }else if(e.key==='1'){switchView('overview')}
+    else if(e.key==='2'){switchView('kanban')}
+    else if(e.key==='3'){switchView('ledger')}
+    else if(e.key==='4'){switchView('partners')}
+  }
+});
+
+/* CSV Export */
+$('exportbtn').onclick=()=>{
+  const keys=[['addr','Address'],['state','State'],['status','Status'],['type','Deal Type'],['partner','JV / Referral Partner'],['contract','Contract Date'],['settle','Settlement Date'],['amount','Contract Amount'],['assigned','Assigned Price'],['proj','Projected Profit'],['actual','Actual Profit']];
+  const quote=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const data=[keys.map(x=>quote(x[1])).join(',')];
+  rows().forEach(d=>data.push(keys.map(([k])=>quote(d[k])).join(',')));
+  const blob=new Blob(['\ufeff'+data.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='byrd-co-deals-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast('Filtered deals exported to CSV');
+};
+
+/* Theme Toggle */
+(function(){
+  const root=document.documentElement;
+  let theme='light';
+  try{theme=localStorage.getItem('tc-theme')||'light'}catch(e){}
+  const setTheme=t=>{
+    theme=t;
+    root.dataset.theme=t;
+    $('themebtn').textContent=t==='dark'?'Light mode':'Dark mode';
+    try{localStorage.setItem('tc-theme',t)}catch(e){}
+  };
+  setTheme(theme);
+  $('themebtn').onclick=()=>setTheme(theme==='dark'?'light':'dark');
+})();
+
+function render(){
+  document.querySelectorAll('#seg-group button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===F.group));
+  document.querySelectorAll('#seg-metric button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===metric));
+  document.querySelectorAll('.preset-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===activePreset));
+  renderActivePills();
+  renderExecAlert();
+  kpis();monthChart();attention();
+  renderFunnel();renderVariance();
+  stageBars();
+  renderUSMap();
+  bars('b-state','state',null,'state',{top:8});
+  bars('b-type','type',null,'type');
+  bars('b-partner-full','partner',null,'partner');
+  timing();partnerTable();
+  renderKanban();
+  table();
+
+  const fRows=rows();
+  $('tab-active-cnt').textContent=fRows.filter(d=>d.g==='Active').length;
+  $('tab-ledger-cnt').textContent=fRows.length;
+  $('tab-partner-cnt').textContent=[...new Set(fRows.map(d=>d.partner).filter(p=>p!=='No partner'))].length;
+}
+$('asof').textContent='As of '+TODAY.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+
+/* Rebuild Pipeline Data with Local Additions & Inline Edits */
+function rebuild(){
+  const base=FILEDEALS||BASE;
+  const keys=base.map(d=>nAddr(d.addr));
+  const man=MANUAL.filter(x=>{const k=nAddr(x.addr);return !keys.some(b=>b===k||(k.length>8&&(b.startsWith(k)||k.startsWith(b))))});
+  DEALS=[...base.map(d=>({...d})),...man.map(x=>({...x,manual:true}))].map(d=>{
+    const ov=EDITS[nAddr(d.addr)];
+    if(ov)Object.assign(d,ov,{edited:true});
+    return prep(d);
+  });
+  fillSelects();render();label();
+}
+function label(){
+  const t=FILEINFO?FILEINFO:'Snapshot: '+SNAP_NAME;
+  const n=DEALS.filter(d=>d.manual||d.edited).length;
+  $('srclabel').textContent=t+(n?' · '+n+' local override'+(n>1?'s':''):'');
+  const badge=$('sync-badge');
+  badge.textContent=n;
+  badge.classList.toggle('zero',n===0);
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+
+const CANON_LIST=["Address", "State", "Contract Date", "Settlement Date", "Days to Close", "Contract Amount", "Buy It Now", "Assigned Price", "Projected Profit", "Actual Profit", "Variance", "Status", "Deal Type", "JV / Referral Partner", "Notes", "Property / Deal", "Deal Status", "Target Closing", "DD Days", "DD Deadline", "DD Days Left", "Buyer / Assignee", "Buyer Contact", "EMD Amount ($)", "EMD Due", "EMD Received?", "EMD Received Date", "EMD Status", "Title / Attorney Office", "Title Contact", "Title Email / Phone", "TC Owner", "Dotloop Link", "Purchase Agreement", "Assignment Agreement", "Title Opened?", "Title Commitment", "Seller Docs", "Buyer Docs", "Closing Scheduled?", "Closing Confirmed?", "Funding Confirmed?", "Deed Recorded?", "TC Stage", "Priority / Alert", "Next Action", "Action Due", "Last Updated", "Closing State Verified", "Settlement Provider Type", "Attorney Review Needed?", "State Requirements Reviewed?", "Assignment Permitted / Reviewed?", "Escrow Holder", "EMD Proof / Receipt Link", "Contract Deadline Source", "Inspection / DD Waiver Sent?", "Title Issues / Liens", "Payoff / Estoppel Status", "Closing Method", "Remote Notary / Signing Plan", "Recording / Transfer Requirements", "State-Specific Notes", "Compliance / Readiness Flag", "A-B Closing Date", "B-C Closing Date", "A-B Settlement Office", "B-C Settlement Office", "A-B Funding Confirmed?", "B-C Funding Confirmed?"];
+const normKey=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const CANON=(()=>{const m={};CANON_LIST.forEach(c=>m[normKey(c)]=c);return m})();
+function tableFromGrid(grid){
+  let hi=-1;
+  for(let i=0;i<Math.min(grid.length,25);i++){const ks=(grid[i]||[]).map(normKey);if(ks.includes('address')||ks.includes('propertydeal')){hi=i;break}}
+  if(hi<0)return{rows:[],hasAddr:false,hasProp:false};
+  const heads=(grid[hi]||[]).map(h=>{const k=normKey(h);return k?(CANON[k]||String(h).trim()):null});
+  const rows=[];
+  for(let i=hi+1;i<grid.length;i++){const g=grid[i]||[];const o={};heads.forEach((h,j)=>{if(h&&g[j]!=null&&g[j]!=='')o[h]=typeof g[j]==='string'?g[j].trim():g[j]});rows.push(o)}
+  const set=new Set(heads);
+  return{rows,hasAddr:set.has('Address'),hasProp:set.has('Property / Deal')};
+}
+async function readFileTables(f){
+  if(/\.json$/i.test(f.name)){
+    const j=JSON.parse(await f.text());
+    const arr=Array.isArray(j)?j:(j.tracker||j.deals||j.rows||[]);
+    const norm=r=>{const o={};for(const k in r){const c=CANON[normKey(k)]||k;if(r[k]!=null&&r[k]!=='')o[c]=r[k]}return o};
+    const out=[{name:'Deal Tracker',rows:arr.map(norm),hasAddr:true,hasProp:false}];
+    if(j.pipeline)out.push({name:'TC Pipeline',rows:j.pipeline.map(norm),hasAddr:false,hasProp:true});
+    return out;
+  }
+  if(!window.XLSX)throw new Error('File reader library failed to load. Check connection and reload.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  return wb.SheetNames.map(n=>Object.assign({name:n},tableFromGrid(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null,raw:true,blankrows:true}))));
+}
+const iso=v=>{if(v==null||v==='')return null;let d;
+  if(typeof v==='number')d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);
+  else if(v instanceof Date)d=new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));
+  else{const x=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);if(x)return x[0];const p=new Date(v);if(isNaN(p))return null;d=new Date(Date.UTC(p.getFullYear(),p.getMonth(),p.getDate()))}
+  return d.toISOString().slice(0,10)};
+const nv=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const sv=v=>v==null||String(v).trim()===''?null:String(v).trim();
+async function parseFile(f){
+  const tables=await readFileTables(f);
+  const t=tables.find(x=>x.name==='Deal Tracker'&&x.hasAddr)||tables.find(x=>x.hasAddr);
+  if(!t)throw new Error('Could not find an Address column in this file.');
+  const rows=t.rows.filter(r=>sv(r['Address']));
+  if(!rows.length)throw new Error('No deal rows found under Address.');
+  return rows.map(r=>{let st=sv(r['State']);st=st?st.toUpperCase():st;if(st==='UH')st='UT';
+    return{addr:sv(r['Address']).replace(/\.$/,''),state:st,contract:iso(r['Contract Date']),settle:iso(r['Settlement Date']),amount:nv(r['Contract Amount']),assigned:nv(r['Assigned Price']),
+      proj:nv(r['Projected Profit']),actual:nv(r['Actual Profit']),status:sv(r['Status']),type:sv(r['Deal Type']),partner:sv(r['JV / Referral Partner'])}});
+}
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+function apply(deals,name,t,linked){FILEDEALS=deals;FILEINFO=(linked==='feed'?'Live Google Sheet · updated '+clock(t):(linked?'Linked: ':'Loaded: ')+name+' · '+clock(t));rebuild()}
+
+let handle=null,lastMod=0,poll=null;
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('tc-dash-deals',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idbGet=async()=>{try{const d=await idb();return await new Promise(res=>{const q=d.transaction('h').objectStore('h').get('wb');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}};
+const idbSet=async v=>{try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(v,'wb')}catch(e){}};
+async function readHandle(force){
+  const f=await handle.getFile();if(!force&&f.lastModified===lastMod)return;
+  const deals=await parseFile(f);lastMod=f.lastModified;apply(deals,f.name,f.lastModified,true);
+}
+function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(document.hidden)return;readHandle(false).catch(()=>{})},10000)}
+async function linkWorkbook(){
+  if(window.showOpenFilePicker&&window.isSecureContext){
+    try{
+      const [h]=await showOpenFilePicker();
+      handle=h;idbSet(h);await readHandle(true);startPoll();$('reconnect').hidden=true;toast('Workbook linked');return;
+    }catch(e){if(e&&e.name==='AbortError')return;if(e&&e.message&&!/picker|secur|allowed|iframe|gesture|activation/i.test(e.message)){toast(e.message);return}}
+  }
+  $('file').click();
+}
+$('linkbtn').onclick=linkWorkbook;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{apply(await parseFile(f),f.name,f.lastModified||Date.now(),false);toast('Workbook loaded')}catch(err){toast(err.message||'Could not read file')}
+  e.target.value=''};
+$('reconnect').onclick=async()=>{try{const p=await handle.requestPermission({mode:'read'});if(p!=='granted'){toast('Permission denied');return}
+  await readHandle(true);startPoll();$('reconnect').hidden=true;toast('Workbook reconnected')}catch(e){toast(e.message||'Could not reconnect')}};
+async function initHandle(){
+  if(!window.showOpenFilePicker)return;const h=await idbGet();if(!h)return;handle=h;
+  try{if(await h.queryPermission({mode:'read'})==='granted'){await readHandle(true);startPoll();return}}catch(e){}
+  $('reconnect').textContent='Reconnect '+h.name;$('reconnect').hidden=false;
+}
+
+/* Manual Add Property */
+function openAdd(){
+  resetAddCalcs();
+  $('dl-type').innerHTML=uniq('type').filter(x=>x!=='Unspecified').map(v=>`<option value="${esc(v)}">`).join('');
+  $('dl-partner').innerHTML=uniq('partner').filter(x=>x!=='No partner').map(v=>`<option value="${esc(v)}">`).join('');
+  $('a-err').textContent='';$('ov').classList.add('on');setTimeout(()=>$('a-addr').focus(),30);
+}
+const closeAdd=()=>$('ov').classList.remove('on');
+$('addbtn').onclick=openAdd;$('a-cancel').onclick=closeAdd;
+$('ov').onclick=e=>{if(e.target===$('ov'))closeAdd()};
+
+$('addform').onsubmit=e=>{e.preventDefault();
+  const addr=$('a-addr').value.trim(),st=$('a-state').value.trim().toUpperCase();
+  if(!addr){$('a-err').textContent='Enter the property address.';return}
+  if(st&&!/^[A-Z]{2}$/.test(st)){$('a-err').textContent='Use a two-letter state code (e.g. MD).';return}
+  const c=$('a-contract').value,s=$('a-settle').value;
+  if(c&&s&&s<c){$('a-err').textContent='Settlement date cannot precede contract date.';return}
+  MANUAL.push({addr,state:st||null,contract:c||null,settle:s||null,amount:nv($('a-amount').value),assigned:nv($('a-assigned').value),proj:nv($('a-proj').value),actual:nv($('a-actual').value),
+    status:$('a-status').value,type:sv($('a-type').value),partner:sv($('a-partner').value)});
+  saveOverlay();closeAdd();$('addform').reset();rebuild();toast('Property added locally');
+};
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;e.stopPropagation();
+  const k=nAddr(b.dataset.a);MANUAL=MANUAL.filter(x=>nAddr(x.addr)!==k);saveOverlay();rebuild();toast('Property removed')});
+
+let feedURL=ls.get('tc-feed','')||FEED_URL;let feedT=null;
+function setFeedUI(){$('feedurl').value=feedURL;$('feedoff').hidden=!feedURL;$('feedbtn').textContent=feedURL?'Live feed on':'Live feed'}
+async function pullFeed(first){
+  try{
+    const r=await fetch(feedURL,{cache:'no-store'});const j=await r.json();
+    if(j&&j.error)throw new Error('Invalid feed key');
+    if(j&&j.overlay!==undefined){overlayOK=true;const o=j.overlay||{},sE=o.edits||{},sM=o.manual||[];
+      const serverEmpty=!Object.keys(sE).length&&!sM.length,localHas=Object.keys(EDITS).length||MANUAL.length;
+      if(pushPending||(serverEmpty&&localHas))pushOverlay();
+      else{EDITS=sE;MANUAL=sM;ls.set('tc-edits',EDITS);ls.set('tc-manual',MANUAL)}
+    }else if(overlayOK===null){overlayOK=false;if(first)toast('Update the Google script so edits can be saved across reloads')}
+    apply(await parseFile(new File([JSON.stringify(j)],'feed.json',{type:'application/json'})),'Google Sheet',Date.now(),'feed');
+    if(first)toast('Live feed connected');
+  }catch(e){
+    if(first)toast('Could not reach live feed');
+  }
+}
+function startFeed(){clearInterval(feedT);pullFeed(true);feedT=setInterval(()=>{if(!document.hidden)pullFeed(false)},60000)}
+$('feedbtn').onclick=()=>{$('feedbox').hidden=!$('feedbox').hidden;setFeedUI()};
+$('feedsave').onclick=()=>{const u=$('feedurl').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)||!/[?&]key=/.test(u)){toast('Paste full Web App URL ending in ?key=...');return}
+  feedURL=u;ls.set('tc-feed',u);clearInterval(poll);setFeedUI();$('feedbox').hidden=true;startFeed()};
+$('feedoff').onclick=()=>{clearInterval(feedT);feedURL='';ls.set('tc-feed','');setFeedUI();toast('Live feed disconnected')};
+setFeedUI();
+
+(function(){
+  const img=$('logo');
+  const show=u=>{if(u){img.src=u;img.hidden=false;$('logoclear').hidden=false}else{img.hidden=true;$('logoclear').hidden=true}};
+  show(ls.get('brand-logo',''));
+  $('logofile').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const h=Math.min(192,im.height||192),w=Math.round((im.width||64)*h/(im.height||64));const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+        let u;try{u=c.toDataURL('image/png')}catch(x){toast('Could not process image');return}
+        ls.set('brand-logo',u);show(u);toast('Logo updated')};
+      im.src=fr.result};
+    fr.readAsDataURL(f);e.target.value=''};
+  $('logoclear').onclick=()=>{ls.set('brand-logo','');show('')};
+})();
+
+try{if(window.top===window.self){$('printbtn').hidden=false;$('printbtn').onclick=()=>window.print()}}catch(e){}
+switchView(activeView);
+if(!STORE_OK&&!feedURL){const b=document.createElement('div');b.textContent='This view blocks browser storage, so edits and added properties are lost when the page reloads. Connect the live feed (Google script) to save them permanently.';b.style.cssText='margin:10px 16px;padding:8px 12px;border-radius:8px;background:#FFF2CC;color:#5c4400;font-size:13px';const t=document.querySelector('.top,header');if(t)t.after(b);else document.body.prepend(b)}
+rebuild();if(feedURL)startFeed();else initHandle();
+</script>
+</body>
+</html>
+</body></html>
